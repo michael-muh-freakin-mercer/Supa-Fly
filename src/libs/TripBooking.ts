@@ -275,6 +275,7 @@ export const bookTrip = async (options: {
               currency: hold.hotel.currency,
               commissionCents:
                 hold.hotel.commission === undefined ? null : toCents(hold.hotel.commission),
+              payAtHotel: hold.hotel.payAtHotel,
               prebookId: hold.hotel.prebookId,
             },
           ]

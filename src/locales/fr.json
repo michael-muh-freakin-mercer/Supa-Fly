@@ -164,7 +164,6 @@
     "free_until": "Gratuite jusqu'au {date} GMT",
     "non_refundable": "Non remboursable",
     "commission": "Commission {amount}",
-    "taxes_extra": "taxes en sus",
     "pick_column": "Choisir",
     "pick_label": "Choisir {hotel}"
   },
@@ -256,5 +255,11 @@
     "items_column": "Réservations",
     "total_column": "Total",
     "trip_link": "Voyage {id}"
+  },
+  "PayAtHotelFees": {
+    "fee": "+ {amount} {description}, à régler à l'hôtel",
+    "fee_unpriced": "+ {description}, à régler à l'hôtel",
+    "fee_default": "taxes et frais",
+    "guest_total": "Le client paie {amount} au total"
   }
 }

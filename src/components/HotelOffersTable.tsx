@@ -1,5 +1,6 @@
 import { getFormatter, getTranslations } from 'next-intl/server';
 import type { HotelOffer } from '@/utils/NuiteeConnect';
+import { PayAtHotelFees } from './PayAtHotelFees';
 
 export const HotelOffersTable = async (props: { offers: HotelOffer[] }) => {
   const t = await getTranslations('HotelOffersTable');
@@ -60,8 +61,13 @@ export const HotelOffersTable = async (props: { offers: HotelOffer[] }) => {
               <span className="block font-semibold">{money(offer.total, offer.currency)}</span>
               <span className="block text-xs text-slate-500">
                 {t('commission', { amount: money(offer.commission, offer.currency) })}
-                {offer.taxesIncluded ? '' : ` · ${t('taxes_extra')}`}
               </span>
+              <PayAtHotelFees
+                fees={offer.payAtHotel}
+                total={offer.total}
+                currency={offer.currency}
+                className="text-xs"
+              />
             </td>
           </tr>
         ))}

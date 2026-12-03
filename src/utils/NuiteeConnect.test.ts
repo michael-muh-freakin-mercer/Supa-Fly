@@ -122,7 +122,12 @@ const hotelRates = (options: {
           commission: [{ amount: 2.69, currency: 'USD' }],
           retailRate: {
             total: [{ amount: options.total, currency: 'USD' }],
-            taxesAndFees: [{ included: options.taxesIncluded, amount: 3.16, currency: 'USD' }],
+            taxesAndFees: [
+              { included: true, description: 'TAX', amount: 3.16, currency: 'USD' },
+              ...(options.taxesIncluded
+                ? []
+                : [{ included: false, description: 'Resort fee', amount: 49.95, currency: 'USD' }]),
+            ],
           },
           cancellationPolicies: {
             refundableTag: options.refundableTag,
@@ -342,10 +347,14 @@ describe('NuiteeConnect', () => {
         suggestedSellingPrice: 31.73,
         commission: 2.69,
         refundable: true,
-        taxesIncluded: true,
+        payAtHotel: [],
         cancelBy: '2026-12-19 20:00:00',
       });
-      expect(offers[1]).toMatchObject({ name: 'h2', refundable: false, taxesIncluded: false });
+      expect(offers[1]).toMatchObject({
+        name: 'h2',
+        refundable: false,
+        payAtHotel: [{ description: 'Resort fee', amount: 49.95, currency: 'USD' }],
+      });
     });
 
     it('skips a hotel without room types', () => {

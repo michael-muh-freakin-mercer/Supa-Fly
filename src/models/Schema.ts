@@ -1,4 +1,5 @@
-import { date, index, integer, pgTable, serial, text, timestamp } from 'drizzle-orm/pg-core';
+import { date, index, integer, jsonb, pgTable, serial, text, timestamp } from 'drizzle-orm/pg-core';
+import type { PayAtHotelFee } from '@/utils/NuiteeConnect';
 
 // This file defines the structure of your database tables using the Drizzle ORM.
 
@@ -42,11 +43,11 @@ export const tripBookingSchema = pgTable('trip_booking', {
   travelerName: text('traveler_name').notNull(),
   travelerEmail: text('traveler_email').notNull(),
   createdBy: text('created_by').notNull(),
-  updatedAt: timestamp('updated_at', { mode: 'date' })
+  updatedAt: timestamp('updated_at', { mode: 'date', withTimezone: true })
     .defaultNow()
     .$onUpdate(() => new Date())
     .notNull(),
-  createdAt: timestamp('created_at', { mode: 'date' }).defaultNow().notNull(),
+  createdAt: timestamp('created_at', { mode: 'date', withTimezone: true }).defaultNow().notNull(),
 });
 
 // One row per supplier booking in a trip: its flight, its hotel. Amounts are in cents.
@@ -70,12 +71,14 @@ export const tripBookingItemSchema = pgTable(
     supplierStatus: text('supplier_status'),
     confirmation: text('confirmation'),
     refundCents: integer('refund_cents'),
+    // Hotels only: taxes and fees the guest pays at the hotel, on top of the total.
+    payAtHotel: jsonb('pay_at_hotel').$type<PayAtHotelFee[]>(),
     error: text('error'),
-    updatedAt: timestamp('updated_at', { mode: 'date' })
+    updatedAt: timestamp('updated_at', { mode: 'date', withTimezone: true })
       .defaultNow()
       .$onUpdate(() => new Date())
       .notNull(),
-    createdAt: timestamp('created_at', { mode: 'date' }).defaultNow().notNull(),
+    createdAt: timestamp('created_at', { mode: 'date', withTimezone: true }).defaultNow().notNull(),
   },
   (table) => [index('trip_booking_item_trip_id_idx').on(table.tripId)],
 );

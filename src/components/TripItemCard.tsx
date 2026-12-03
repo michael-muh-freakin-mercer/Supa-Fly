@@ -4,6 +4,7 @@ import type { NuiteeClient } from '@/libs/NuiteeConnect';
 import type { TripItem } from '@/libs/TripBooking';
 import { hotelCancelTerms } from '@/utils/NuiteeConnect';
 import { fromCents, toCents } from '@/utils/TripBooking';
+import { PayAtHotelFees } from './PayAtHotelFees';
 
 const CANCEL_TERMS_STYLE = {
   free: 'text-slate-600',
@@ -58,6 +59,60 @@ const readLive = async (nuitee: NuiteeClient, item: TripItem & { bookingId: stri
   };
 };
 
+const ItemAmounts = async (props: { item: TripItem }) => {
+  const t = await getTranslations('TripItemCard');
+  const format = await getFormatter();
+  const { item } = props;
+  const money = (cents: number) =>
+    format.number(fromCents(cents), { style: 'currency', currency: item.currency });
+
+  return (
+    <>
+      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+        <dt className="text-slate-500">{t('total')}</dt>
+        <dd className="font-semibold">{money(item.totalCents)}</dd>
+        {item.commissionCents !== null && (
+          <>
+            <dt className="text-slate-500">{t('commission')}</dt>
+            <dd>{money(item.commissionCents)}</dd>
+          </>
+        )}
+        {item.bookingId && (
+          <>
+            <dt className="text-slate-500">{t('booking_id')}</dt>
+            <dd className="font-mono">{item.bookingId}</dd>
+          </>
+        )}
+        {item.confirmation && (
+          <>
+            <dt className="text-slate-500">{t('confirmation')}</dt>
+            <dd className="font-mono">{item.confirmation}</dd>
+          </>
+        )}
+        {item.refundCents !== null && (
+          <>
+            <dt className="text-slate-500">{t('refund')}</dt>
+            <dd>{money(item.refundCents)}</dd>
+            <dt className="text-slate-500">{t('not_refunded')}</dt>
+            <dd
+              className={
+                item.totalCents > item.refundCents ? 'font-semibold text-red-700' : undefined
+              }
+            >
+              {money(Math.max(item.totalCents - item.refundCents, 0))}
+            </dd>
+          </>
+        )}
+      </dl>
+      <PayAtHotelFees
+        fees={item.payAtHotel ?? []}
+        total={fromCents(item.totalCents)}
+        currency={item.currency}
+      />
+    </>
+  );
+};
+
 export const TripItemCard = async (props: {
   item: TripItem;
   nuitee: NuiteeClient | null;
@@ -105,42 +160,7 @@ export const TripItemCard = async (props: {
         )}
       </p>
       <p className="text-slate-500">{t(`status_${item.status}_note`)}</p>
-      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-        <dt className="text-slate-500">{t('total')}</dt>
-        <dd className="font-semibold">{money(item.totalCents)}</dd>
-        {item.commissionCents !== null && (
-          <>
-            <dt className="text-slate-500">{t('commission')}</dt>
-            <dd>{money(item.commissionCents)}</dd>
-          </>
-        )}
-        {item.bookingId && (
-          <>
-            <dt className="text-slate-500">{t('booking_id')}</dt>
-            <dd className="font-mono">{item.bookingId}</dd>
-          </>
-        )}
-        {item.confirmation && (
-          <>
-            <dt className="text-slate-500">{t('confirmation')}</dt>
-            <dd className="font-mono">{item.confirmation}</dd>
-          </>
-        )}
-        {item.refundCents !== null && (
-          <>
-            <dt className="text-slate-500">{t('refund')}</dt>
-            <dd>{money(item.refundCents)}</dd>
-            <dt className="text-slate-500">{t('not_refunded')}</dt>
-            <dd
-              className={
-                item.totalCents > item.refundCents ? 'font-semibold text-red-700' : undefined
-              }
-            >
-              {money(Math.max(item.totalCents - item.refundCents, 0))}
-            </dd>
-          </>
-        )}
-      </dl>
+      <ItemAmounts item={item} />
       {item.error && <p className="rounded-md bg-red-50 p-3 text-red-700">{item.error}</p>}
 
       {item.status === 'booked' && (

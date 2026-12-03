@@ -2,6 +2,7 @@ import { getFormatter, getTranslations } from 'next-intl/server';
 import type { NuiteeClient } from '@/libs/NuiteeConnect';
 import type { FlightOffer } from '@/utils/NuiteeConnect';
 import { FareTerms, FlightLegLine } from './FlightDetails';
+import { PayAtHotelFees } from './PayAtHotelFees';
 
 export type HeldHotel = Awaited<ReturnType<NuiteeClient['prebookHotel']>> & {
   details: Awaited<ReturnType<NuiteeClient['getHotel']>> | null;
@@ -82,6 +83,11 @@ export const HeldHotelCard = async (props: { hotel: HeldHotel }) => {
           : t('non_refundable')}
       </p>
       <p className="text-lg font-semibold">{money(props.hotel.price)}</p>
+      <PayAtHotelFees
+        fees={props.hotel.payAtHotel}
+        total={props.hotel.price}
+        currency={props.hotel.currency}
+      />
       {props.hotel.commission !== undefined && (
         <p className="text-slate-500">
           {t('commission', { amount: money(props.hotel.commission) })}

@@ -15,6 +15,13 @@
       "when": 1796302422986,
       "tag": "0001_trip-bookings",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796341895952,
+      "tag": "0002_booking-fees-and-time-zones",
+      "breakpoints": true
     }
   ]
 }

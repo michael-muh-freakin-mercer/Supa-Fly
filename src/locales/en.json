@@ -164,7 +164,6 @@
     "free_until": "Free until {date} GMT",
     "non_refundable": "Non-refundable",
     "commission": "Commission {amount}",
-    "taxes_extra": "taxes extra",
     "pick_column": "Pick",
     "pick_label": "Pick {hotel}"
   },
@@ -256,5 +255,11 @@
     "items_column": "Bookings",
     "total_column": "Total",
     "trip_link": "Trip {id}"
+  },
+  "PayAtHotelFees": {
+    "fee": "+ {amount} {description}, paid at the hotel",
+    "fee_unpriced": "+ {description}, paid at the hotel",
+    "fee_default": "taxes and fees",
+    "guest_total": "The guest pays {amount} in all"
   }
 }

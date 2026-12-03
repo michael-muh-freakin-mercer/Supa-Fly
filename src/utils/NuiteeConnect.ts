@@ -477,7 +477,16 @@ const hotelRateSchema = z.object({
   retailRate: z
     .object({
       total: z.array(amountSchema).optional(),
-      taxesAndFees: z.array(z.object({ included: z.boolean() })).nullish(),
+      taxesAndFees: z
+        .array(
+          z.object({
+            included: z.boolean(),
+            description: z.string().nullish(),
+            amount: z.number().nullish(),
+            currency: z.string().nullish(),
+          }),
+        )
+        .nullish(),
     })
     .optional(),
   cancellationPolicies: z
@@ -518,6 +527,33 @@ const hotelSearchSchema = z.object({
   hotels: z.array(z.unknown()).nullish(),
 });
 
+/**
+ * A tax or fee the guest pays at the hotel, on top of the booking total, such as a Las Vegas resort fee.
+ */
+export type PayAtHotelFee = {
+  description: string | undefined;
+  amount: number | undefined;
+  currency: string | undefined;
+};
+
+type HotelRate = z.infer<typeof hotelRateSchema>;
+
+/**
+ * Lists the taxes and fees a rate leaves out of its total, which the guest pays at the hotel.
+ * @param rates - The rates of one booking.
+ * @returns The fees, in Nuitee's order.
+ */
+const payAtHotelFees = (rates: HotelRate[]): PayAtHotelFee[] =>
+  rates.flatMap((rate) =>
+    (rate.retailRate?.taxesAndFees ?? [])
+      .filter((fee) => !fee.included)
+      .map((fee) => ({
+        description: fee.description ?? undefined,
+        amount: fee.amount ?? undefined,
+        currency: fee.currency ?? undefined,
+      })),
+  );
+
 export type HotelOffer = {
   hotelId: string;
   offerId: string;
@@ -531,7 +567,7 @@ export type HotelOffer = {
   currency: string;
   suggestedSellingPrice: number | undefined;
   commission: number;
-  taxesIncluded: boolean;
+  payAtHotel: PayAtHotelFee[];
   refundable: boolean;
   cancelBy: string | undefined;
   roomName: string | undefined;
@@ -563,9 +599,7 @@ const rateTerms = (rates: RoomType['rates']) => ({
     (sum, rate) => sum + (rate.commission ?? []).reduce((inner, item) => inner + item.amount, 0),
     0,
   ),
-  taxesIncluded: rates.every((rate) =>
-    (rate.retailRate?.taxesAndFees ?? []).every((tax) => tax.included),
-  ),
+  payAtHotel: payAtHotelFees(rates),
   refundable: rates.every((rate) => rate.cancellationPolicies?.refundableTag === 'RFN'),
 });
 
@@ -681,6 +715,7 @@ export const hotelPrebookSchema = z
       commission: body.data.commission,
       roomName: rate?.name,
       board: rate?.boardName,
+      payAtHotel: payAtHotelFees(body.data.roomTypes?.[0]?.rates ?? []),
       refundable: rate?.cancellationPolicies?.refundableTag === 'RFN',
       cancelBy: rate?.cancellationPolicies?.cancelPolicyInfos?.[0]?.cancelTime,
       priceChangePercent: body.data.priceDifferencePercent ?? 0,
