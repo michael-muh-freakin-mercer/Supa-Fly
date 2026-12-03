@@ -1,6 +1,7 @@
 import { getFormatter, getLocale, getTranslations } from 'next-intl/server';
 import { getPathname } from '@/libs/I18nNavigation';
 import { getNuitee } from '@/libs/NuiteeConnect';
+import type { FlightOffer } from '@/utils/NuiteeConnect';
 import type { SupplierSearch } from '@/validations/SupplierSearchValidation';
 import { FlightOffersTable } from './FlightOffersTable';
 import { HotelOffersTable } from './HotelOffersTable';
@@ -17,6 +18,22 @@ const timed = async <T,>(run: () => Promise<{ offers: T[] }>) => {
   const { offers } = await run();
 
   return { offers, seconds: (performance.now() - started) / 1000 };
+};
+
+/**
+ * Picks the flights to show: the cheapest ones. In the sandbox only Nuitee Air books, so its cheapest offer comes
+ * first even when it isn't among the cheapest (SpinTrip docs/DECISIONS.md, D-004).
+ * @param offers - Every offer, cheapest first.
+ * @param isSandbox - Whether the hub is on the sandbox.
+ * @returns The offers to show.
+ */
+const shownFlights = (offers: FlightOffer[], isSandbox: boolean) => {
+  const cheapest = offers.slice(0, SHOWN);
+  const bookable = isSandbox ? offers.find((offer) => offer.carrier.startsWith('Nuit')) : undefined;
+
+  return bookable && !cheapest.includes(bookable)
+    ? [bookable, ...cheapest.slice(0, SHOWN - 1)]
+    : cheapest;
 };
 
 const ResultSection = (props: {
@@ -100,7 +117,14 @@ export const SupplierResults = async (props: { search: SupplierSearch }) => {
 
       <ResultSection title={t('flights_title')} note={note(flights)} error={error(flights)}>
         {flights.status === 'fulfilled' && flights.value.offers.length > 0 ? (
-          <FlightOffersTable offers={flights.value.offers.slice(0, SHOWN)} />
+          <>
+            {nuitee.state === 'sandbox' && (
+              <p className="text-sm text-amber-700">{t('sandbox_airline_note')}</p>
+            )}
+            <FlightOffersTable
+              offers={shownFlights(flights.value.offers, nuitee.state === 'sandbox')}
+            />
+          </>
         ) : (
           <p className="mt-4 text-slate-500">{t('empty')}</p>
         )}

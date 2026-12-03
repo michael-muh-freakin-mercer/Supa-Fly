@@ -133,7 +133,8 @@
     "error": "Nuitee Connect: {message}",
     "pick_note": "Pick a flight, a hotel or both, then review them before booking.",
     "clear_button": "Clear",
-    "review_button": "Review and book"
+    "review_button": "Review and book",
+    "sandbox_airline_note": "In the sandbox only Nuitee Air books, so its cheapest offer is listed first."
   },
   "FlightOffersTable": {
     "airline_column": "Airline",

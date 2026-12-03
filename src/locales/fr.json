@@ -133,7 +133,8 @@
     "error": "Nuitee Connect : {message}",
     "pick_note": "Choisissez un vol, un hôtel ou les deux, puis vérifiez-les avant de réserver.",
     "clear_button": "Effacer",
-    "review_button": "Vérifier et réserver"
+    "review_button": "Vérifier et réserver",
+    "sandbox_airline_note": "Dans le bac à sable, seule Nuitee Air se réserve : son offre la moins chère est en tête."
   },
   "FlightOffersTable": {
     "airline_column": "Compagnie",
