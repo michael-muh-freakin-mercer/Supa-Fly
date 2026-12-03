@@ -6,6 +6,7 @@ import {
   NuiteeError,
   parseFlightOffers,
   parseHotelOffers,
+  hotelCancelTerms,
   pickNuiteeKey,
   readFareTerms,
   rateLimitDelayMs,
@@ -210,6 +211,27 @@ describe('NuiteeConnect', () => {
       expect(
         rateLimitDelayMs({ resetHeader: null, retryAfterHeader: '60', attempt: 0, now: 0 }),
       ).toBe(10_000);
+    });
+  });
+
+  describe(hotelCancelTerms, () => {
+    const now = Date.parse('2026-12-03T12:00:00Z');
+
+    it('reads a refundable booking before its deadline as free', () => {
+      expect(
+        hotelCancelTerms({ refundable: true, freeCancelUntil: '2026-12-19T20:00:00Z', now }),
+      ).toBe('free');
+    });
+
+    it('reads a refundable booking past its deadline, or without one, as late', () => {
+      expect(
+        hotelCancelTerms({ refundable: true, freeCancelUntil: '2026-12-01T20:00:00Z', now }),
+      ).toBe('late');
+      expect(hotelCancelTerms({ refundable: true, freeCancelUntil: undefined, now })).toBe('late');
+    });
+
+    it('reads a non-refundable booking as refunding nothing', () => {
+      expect(hotelCancelTerms({ refundable: false, freeCancelUntil: undefined, now })).toBe('none');
     });
   });
 

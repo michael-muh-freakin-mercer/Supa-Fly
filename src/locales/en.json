@@ -237,7 +237,11 @@
     "cancel_quote": "Cancelling now refunds {refund}, with a penalty of {penalty}.",
     "cancel_confirm_sandbox": "Cancel this sandbox booking",
     "cancel_confirm_live": "Cancel for real. Fees may apply.",
-    "cancel_button": "Cancel booking"
+    "cancel_button": "Cancel booking",
+    "not_refunded": "Not refunded",
+    "hotel_cancel_free": "Free cancellation until {date} GMT.",
+    "hotel_cancel_late": "The free cancellation deadline ({date} GMT) has passed: cancelling may refund nothing.",
+    "hotel_cancel_none": "Non-refundable: cancelling refunds nothing, and the room is lost."
   },
   "BookingPage": {
     "back_link": "All bookings",

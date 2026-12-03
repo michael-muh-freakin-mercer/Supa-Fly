@@ -70,7 +70,7 @@ export const HeldHotelCard = async (props: { hotel: HeldHotel }) => {
         {props.hotel.details?.checkinFrom &&
           ` · ${t('checkin_times', { from: props.hotel.details.checkinFrom, until: props.hotel.details.checkoutBy ?? '—' })}`}
       </p>
-      <p>
+      <p className={props.hotel.refundable ? undefined : 'font-semibold text-red-700'}>
         {props.hotel.refundable && props.hotel.cancelBy
           ? t('free_until', {
               date: format.dateTime(new Date(`${props.hotel.cancelBy.replace(' ', 'T')}Z`), {

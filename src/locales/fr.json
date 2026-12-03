@@ -237,7 +237,11 @@
     "cancel_quote": "Annuler maintenant rembourse {refund}, avec une pénalité de {penalty}.",
     "cancel_confirm_sandbox": "Annuler cette réservation de test",
     "cancel_confirm_live": "Annuler pour de vrai. Des frais peuvent s'appliquer.",
-    "cancel_button": "Annuler la réservation"
+    "cancel_button": "Annuler la réservation",
+    "not_refunded": "Non remboursé",
+    "hotel_cancel_free": "Annulation gratuite jusqu'au {date} GMT.",
+    "hotel_cancel_late": "La date limite d'annulation gratuite ({date} GMT) est passée : annuler peut ne rien rembourser.",
+    "hotel_cancel_none": "Non remboursable : annuler ne rembourse rien, et la chambre est perdue."
   },
   "BookingPage": {
     "back_link": "Toutes les réservations",

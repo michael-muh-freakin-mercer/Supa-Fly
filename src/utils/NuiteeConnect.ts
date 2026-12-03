@@ -725,6 +725,8 @@ const hotelBookingFields = z.object({
   price: z.number().optional(),
   currency: z.string().optional(),
   hotel: z.object({ hotelId: z.string().optional(), name: z.string().optional() }).optional(),
+  cancellationPolicies: z.object({ refundableTag: z.string().nullish() }).nullish(),
+  lastFreeCancellationDate: z.string().nullish(),
 });
 
 /**
@@ -742,7 +744,29 @@ const toHotelBooking = (booking: z.infer<typeof hotelBookingFields>) => ({
   price: booking.price,
   currency: booking.currency,
   hotelName: booking.hotel?.name,
+  refundable: booking.cancellationPolicies?.refundableTag === 'RFN',
+  freeCancelUntil: booking.lastFreeCancellationDate ?? undefined,
 });
+
+/**
+ * Says what cancelling a hotel booking now gives back. A refundable booking past its deadline, or without one, may
+ * refund nothing, so it is never called free.
+ * @param options - Whether the booking is refundable, its free cancellation deadline (ISO) and the time now (ms).
+ * @returns `free` until the deadline, `late` after it, `none` when the rate is non-refundable.
+ */
+export const hotelCancelTerms = (options: {
+  refundable: boolean;
+  freeCancelUntil: string | undefined;
+  now: number;
+}) => {
+  if (!options.refundable) {
+    return 'none' as const;
+  }
+
+  return options.freeCancelUntil && Date.parse(options.freeCancelUntil) > options.now
+    ? ('free' as const)
+    : ('late' as const);
+};
 
 export const hotelBookingSchema = z
   .object({ data: hotelBookingFields })

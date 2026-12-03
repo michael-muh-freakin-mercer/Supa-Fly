@@ -2,7 +2,14 @@ import { getFormatter, getTranslations } from 'next-intl/server';
 import { cancelTripBookingItem } from '@/actions/TripBookingActions';
 import type { NuiteeClient } from '@/libs/NuiteeConnect';
 import type { TripItem } from '@/libs/TripBooking';
+import { hotelCancelTerms } from '@/utils/NuiteeConnect';
 import { fromCents, toCents } from '@/utils/TripBooking';
+
+const CANCEL_TERMS_STYLE = {
+  free: 'text-slate-600',
+  late: 'text-amber-700',
+  none: 'font-semibold text-red-700',
+} as const;
 
 const STATUS_COLOR: Record<TripItem['status'], string> = {
   booking: 'text-amber-600',
@@ -15,10 +22,12 @@ const STATUS_COLOR: Record<TripItem['status'], string> = {
 };
 
 /**
- * Reads an item's status at Nuitee now, and for a booked flight what cancelling would refund.
+ * Reads an item's status at Nuitee now, and for a booked item what cancelling would give back: the flight's quote,
+ * or the hotel's cancellation terms.
  * @param nuitee - The client, already checked to be on the trip's mode.
  * @param item - The item.
- * @returns The live status and the quote; either is undefined when Nuitee doesn't answer.
+ * @returns The live status, the flight quote and the hotel terms; each is undefined when it doesn't apply or Nuitee
+ * doesn't answer.
  */
 const readLive = async (nuitee: NuiteeClient, item: TripItem & { bookingId: string }) => {
   const [booking, quote] = await Promise.allSettled([
@@ -30,9 +39,22 @@ const readLive = async (nuitee: NuiteeClient, item: TripItem & { bookingId: stri
       : undefined,
   ]);
 
+  const live = booking.status === 'fulfilled' ? booking.value : undefined;
+
   return {
-    status: booking.status === 'fulfilled' ? booking.value.status : undefined,
+    status: live?.status,
     quote: quote.status === 'fulfilled' ? quote.value?.at(0) : undefined,
+    hotelTerms:
+      live && 'refundable' in live
+        ? {
+            kind: hotelCancelTerms({
+              refundable: live.refundable,
+              freeCancelUntil: live.freeCancelUntil,
+              now: Date.now(),
+            }),
+            until: live.freeCancelUntil,
+          }
+        : undefined,
   };
 };
 
@@ -46,6 +68,16 @@ export const TripItemCard = async (props: {
   const { item } = props;
   const money = (cents: number) =>
     format.number(fromCents(cents), { style: 'currency', currency: item.currency });
+  const day = (value: string) =>
+    format.dateTime(new Date(`${value}T00:00:00Z`), { timeZone: 'UTC', dateStyle: 'medium' });
+  const moment = (value: string | undefined) =>
+    value
+      ? format.dateTime(new Date(value), {
+          timeZone: 'UTC',
+          dateStyle: 'medium',
+          timeStyle: 'short',
+        })
+      : '—';
   const { bookingId } = item;
   const live =
     bookingId && props.nuitee?.state === props.mode
@@ -59,7 +91,9 @@ export const TripItemCard = async (props: {
       </p>
       <h3 className="text-lg font-bold text-slate-900">{item.summary}</h3>
       <p>
-        {item.endDate ? t('dates', { start: item.startDate, end: item.endDate }) : item.startDate}
+        {item.endDate
+          ? t('dates', { start: day(item.startDate), end: day(item.endDate) })
+          : day(item.startDate)}
       </p>
       <p className={`font-semibold ${STATUS_COLOR[item.status]}`}>
         {t(`status_${item.status}`)}
@@ -96,6 +130,14 @@ export const TripItemCard = async (props: {
           <>
             <dt className="text-slate-500">{t('refund')}</dt>
             <dd>{money(item.refundCents)}</dd>
+            <dt className="text-slate-500">{t('not_refunded')}</dt>
+            <dd
+              className={
+                item.totalCents > item.refundCents ? 'font-semibold text-red-700' : undefined
+              }
+            >
+              {money(Math.max(item.totalCents - item.refundCents, 0))}
+            </dd>
           </>
         )}
       </dl>
@@ -113,6 +155,11 @@ export const TripItemCard = async (props: {
                 refund: live.quote.refund === undefined ? '—' : money(toCents(live.quote.refund)),
                 penalty: money(toCents(live.quote.penalty ?? 0)),
               })}
+            </p>
+          )}
+          {live?.hotelTerms && (
+            <p className={`w-full ${CANCEL_TERMS_STYLE[live.hotelTerms.kind]}`}>
+              {t(`hotel_cancel_${live.hotelTerms.kind}`, { date: moment(live.hotelTerms.until) })}
             </p>
           )}
           <label className="flex items-center gap-2 text-slate-700">
