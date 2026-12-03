@@ -138,10 +138,13 @@
     "fare_column": "Fare",
     "total_column": "Total",
     "stops": "{count, plural, =0 {Nonstop} one {# stop} other {# stops}}",
-    "refundable": "Refundable",
-    "non_refundable": "Non-refundable",
-    "changeable": "changeable",
-    "not_changeable": "no changes",
+    "refund_free": "Refundable",
+    "refund_fee": "Refundable with a fee",
+    "refund_none": "Non-refundable",
+    "voucher_only": "(as a voucher)",
+    "change_free": "free changes",
+    "change_fee": "changes for a fee",
+    "change_none": "no changes",
     "checked_bag": "checked bag"
   },
   "HotelOffersTable": {

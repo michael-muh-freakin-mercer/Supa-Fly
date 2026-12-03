@@ -156,7 +156,13 @@ const flightOfferSchema = z.object({
   expiration: z.string().optional(),
   pricing: z.object({ display: flightPriceSchema }),
   terms: z
-    .object({ refundable: z.boolean().optional(), changeable: z.boolean().optional() })
+    .object({
+      refundable: z.boolean().optional(),
+      changeable: z.boolean().optional(),
+      hasRefundFee: z.boolean().nullish(),
+      hasChangeFee: z.boolean().nullish(),
+      summary: z.array(z.object({ level: z.string().optional(), message: z.string() })).nullish(),
+    })
     .optional(),
   fare: z.object({ family: z.string().optional() }).optional(),
   baggage: z
@@ -185,6 +191,44 @@ export type FlightLeg = {
   flights: string[];
 };
 
+/**
+ * Whether a fare allows something (a refund or a change): free, for a fee, or not at all.
+ */
+export type FareRule = 'free' | 'fee' | 'none';
+
+type FareTerms = z.infer<typeof flightOfferSchema>['terms'];
+
+/**
+ * Reads one fare rule from Nuitee's two flags.
+ * @param allowed - Whether the fare allows it at all.
+ * @param hasFee - Whether it costs a fee.
+ * @returns The rule.
+ */
+const fareRule = (allowed: boolean | undefined, hasFee: boolean | null | undefined): FareRule => {
+  if (!allowed) {
+    return 'none';
+  }
+
+  return hasFee ? 'fee' : 'free';
+};
+
+/**
+ * Reads a fare's refund and change rules. Nuitee's `refundable` alone reads true on fares that refund only as a
+ * voucher, minus a fee, so the fee flags and the summary decide.
+ * @param terms - The offer's terms.
+ * @returns The refund and change rules, whether refunds come as a voucher, and Nuitee's own lines about fees.
+ */
+export const readFareTerms = (terms: FareTerms) => {
+  const summary = (terms?.summary ?? []).map((line) => line.message);
+
+  return {
+    refund: fareRule(terms?.refundable, terms?.hasRefundFee),
+    change: fareRule(terms?.changeable, terms?.hasChangeFee),
+    voucherOnly: summary.some((message) => /voucher/iu.test(message)),
+    feeNotes: summary.filter((message) => /\bfee\b/iu.test(message)),
+  };
+};
+
 export type FlightOffer = {
   offerId: string;
   expiresAt: string | undefined;
@@ -195,8 +239,10 @@ export type FlightOffer = {
   taxes: number | undefined;
   outbound: FlightLeg;
   inbound: FlightLeg | undefined;
-  refundable: boolean;
-  changeable: boolean;
+  refund: FareRule;
+  change: FareRule;
+  voucherOnly: boolean;
+  feeNotes: string[];
   fareFamily: string | undefined;
   hasCarryOnBag: boolean;
   hasCheckedBag: boolean;
@@ -271,8 +317,7 @@ const toFlightOffers = (journey: Journey): FlightOffer[] => {
     taxes: offer.pricing.display.taxes,
     outbound,
     inbound,
-    refundable: offer.terms?.refundable ?? false,
-    changeable: offer.terms?.changeable ?? false,
+    ...readFareTerms(offer.terms),
     fareFamily: offer.fare?.family,
     hasCarryOnBag: offer.baggage?.hasCarryOnBag ?? false,
     hasCheckedBag: offer.baggage?.hasCheckedBag ?? false,

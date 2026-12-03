@@ -7,6 +7,7 @@ import {
   parseFlightOffers,
   parseHotelOffers,
   pickNuiteeKey,
+  readFareTerms,
   rateLimitDelayMs,
   readNuiteeError,
 } from './NuiteeConnect';
@@ -209,6 +210,39 @@ describe('NuiteeConnect', () => {
       expect(
         rateLimitDelayMs({ resetHeader: null, retryAfterHeader: '60', attempt: 0, now: 0 }),
       ).toBe(10_000);
+    });
+  });
+
+  describe(readFareTerms, () => {
+    it('reads a refund that costs a fee and comes as a voucher', () => {
+      expect(
+        readFareTerms({
+          refundable: true,
+          changeable: true,
+          hasRefundFee: true,
+          hasChangeFee: true,
+          summary: [
+            { level: 'warning', message: 'Refundable with penalty' },
+            { level: 'warning', message: 'Refund fee: from 135.88 USD' },
+            { level: 'warning', message: 'Refund issued as voucher only' },
+            { level: 'warning', message: 'Change fee: from 135.88 USD' },
+          ],
+        }),
+      ).toStrictEqual({
+        refund: 'fee',
+        change: 'fee',
+        voucherOnly: true,
+        feeNotes: ['Refund fee: from 135.88 USD', 'Change fee: from 135.88 USD'],
+      });
+    });
+
+    it('reads free changes on a non-refundable fare', () => {
+      expect(readFareTerms({ refundable: false, changeable: true })).toStrictEqual({
+        refund: 'none',
+        change: 'free',
+        voucherOnly: false,
+        feeNotes: [],
+      });
     });
   });
 

@@ -46,10 +46,15 @@ export const FlightOffersTable = async (props: { offers: FlightOffer[] }) => {
             <td className="py-2">
               <span className="block">{offer.fareFamily ?? '—'}</span>
               <span className="block text-xs text-slate-500">
-                {offer.refundable ? t('refundable') : t('non_refundable')} ·{' '}
-                {offer.changeable ? t('changeable') : t('not_changeable')}
+                {t(`refund_${offer.refund}`)}
+                {offer.voucherOnly ? ` ${t('voucher_only')}` : ''} · {t(`change_${offer.change}`)}
                 {offer.hasCheckedBag ? ` · ${t('checked_bag')}` : ''}
               </span>
+              {offer.feeNotes.map((note) => (
+                <span key={note} className="block text-xs text-amber-700">
+                  {note}
+                </span>
+              ))}
             </td>
             <td className="py-2 text-right font-semibold">
               {format.number(offer.total, { style: 'currency', currency: offer.currency })}

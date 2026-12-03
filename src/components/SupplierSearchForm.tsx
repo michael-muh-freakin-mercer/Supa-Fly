@@ -13,7 +13,10 @@ export const SupplierSearchForm = async (props: { defaults: SupplierSearch }) =>
   ] as const;
 
   return (
-    <form method="get" className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-7">
+    <form
+      method="get"
+      className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-[5rem_5rem_1fr_1fr_5rem_7rem_auto]"
+    >
       {fields.map((field) => (
         <label key={field.name} className="text-sm font-medium text-slate-700">
           {t(`${field.name}_label`)}
