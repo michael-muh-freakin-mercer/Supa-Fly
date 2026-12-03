@@ -56,7 +56,8 @@
     "meta_description": "Gérez votre compte depuis le tableau de bord.",
     "dashboard_link": "Tableau de bord",
     "user_profile_link": "Gérer votre compte",
-    "sign_out": "Se déconnecter"
+    "sign_out": "Se déconnecter",
+    "suppliers_link": "Fournisseurs"
   },
   "DashboardPage": {
     "not_connected": "SpinTrip n'est pas connecté. Ajoutez SPINTRIP_SUPABASE_URL et SPINTRIP_SUPABASE_SECRET_KEY à .env.local, puis redémarrez le serveur de développement."
@@ -97,5 +98,62 @@
   },
   "LocaleSwitcher": {
     "change_language": "Changer de langue"
+  },
+  "SuppliersPage": {
+    "search_title": "Rechercher sur Nuitee Connect",
+    "invalid_search": "Vérifiez les aéroports, les dates, les voyageurs et la marge.",
+    "searching": "Recherche des vols et des hôtels. Cela peut prendre 15 secondes."
+  },
+  "NuiteeStatusPanel": {
+    "title": "Nuitee Connect",
+    "sandbox": "Bac à sable",
+    "sandbox_note": "Réservations de test uniquement. Rien n'est débité.",
+    "live": "Production",
+    "live_note": "Vraies réservations, débitées sur la carte enregistrée sur le compte Nuitee.",
+    "off": "Non connecté",
+    "off_note": "Ajoutez LITEAPI_SANDBOX_KEY à .env.local, puis redémarrez le serveur de développement.",
+    "live_key_missing": "Clé de production manquante",
+    "live_key_missing_note": "LITEAPI_LIVE est activé mais LITEAPI_PROD_KEY n'est pas défini : aucune recherche ni réservation."
+  },
+  "SupplierSearchForm": {
+    "from_label": "Départ",
+    "to_label": "Arrivée",
+    "depart_label": "Aller",
+    "return_label": "Retour",
+    "adults_label": "Adultes",
+    "margin_label": "Marge hôtel (%)",
+    "submit": "Rechercher"
+  },
+  "SupplierResults": {
+    "flights_title": "Vols",
+    "hotels_title": "Hôtels",
+    "count": "{shown} offres sur {total}, trouvées en {seconds} s",
+    "empty": "Aucune offre.",
+    "error": "Nuitee Connect : {message}"
+  },
+  "FlightOffersTable": {
+    "airline_column": "Compagnie",
+    "outbound_column": "Aller",
+    "return_column": "Retour",
+    "fare_column": "Tarif",
+    "total_column": "Total",
+    "stops": "{count, plural, =0 {Direct} one {# escale} other {# escales}}",
+    "refundable": "Remboursable",
+    "non_refundable": "Non remboursable",
+    "changeable": "modifiable",
+    "not_changeable": "non modifiable",
+    "checked_bag": "bagage en soute"
+  },
+  "HotelOffersTable": {
+    "hotel_column": "Hôtel",
+    "room_column": "Chambre",
+    "cancellation_column": "Annulation",
+    "total_column": "Total",
+    "stars": "{count, plural, one {# étoile} other {# étoiles}}",
+    "rating": "{rating}/10 sur {reviews} avis",
+    "free_until": "Gratuite jusqu'au {date} GMT",
+    "non_refundable": "Non remboursable",
+    "commission": "Commission {amount}",
+    "taxes_extra": "taxes en sus"
   }
 }

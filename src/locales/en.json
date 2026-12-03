@@ -56,7 +56,8 @@
     "meta_description": "Manage your account from the dashboard.",
     "dashboard_link": "Dashboard",
     "user_profile_link": "Manage your account",
-    "sign_out": "Sign out"
+    "sign_out": "Sign out",
+    "suppliers_link": "Suppliers"
   },
   "DashboardPage": {
     "not_connected": "SpinTrip isn't connected. Add SPINTRIP_SUPABASE_URL and SPINTRIP_SUPABASE_SECRET_KEY to .env.local, then restart the dev server."
@@ -97,5 +98,62 @@
   },
   "LocaleSwitcher": {
     "change_language": "Change language"
+  },
+  "SuppliersPage": {
+    "search_title": "Search Nuitee Connect",
+    "invalid_search": "Check the airports, dates, travelers and margin.",
+    "searching": "Searching flights and hotels. This can take 15 seconds."
+  },
+  "NuiteeStatusPanel": {
+    "title": "Nuitee Connect",
+    "sandbox": "Sandbox",
+    "sandbox_note": "Test bookings only. Nothing is charged.",
+    "live": "Live",
+    "live_note": "Real bookings, charged to the card saved on the Nuitee account.",
+    "off": "Not connected",
+    "off_note": "Add LITEAPI_SANDBOX_KEY to .env.local, then restart the dev server.",
+    "live_key_missing": "Live key missing",
+    "live_key_missing_note": "LITEAPI_LIVE is on but LITEAPI_PROD_KEY isn't set, so nothing is searched or booked."
+  },
+  "SupplierSearchForm": {
+    "from_label": "From",
+    "to_label": "To",
+    "depart_label": "Depart",
+    "return_label": "Return",
+    "adults_label": "Adults",
+    "margin_label": "Hotel margin (%)",
+    "submit": "Search"
+  },
+  "SupplierResults": {
+    "flights_title": "Flights",
+    "hotels_title": "Hotels",
+    "count": "{shown} of {total} offers, found in {seconds} s",
+    "empty": "No offers.",
+    "error": "Nuitee Connect: {message}"
+  },
+  "FlightOffersTable": {
+    "airline_column": "Airline",
+    "outbound_column": "Outbound",
+    "return_column": "Return",
+    "fare_column": "Fare",
+    "total_column": "Total",
+    "stops": "{count, plural, =0 {Nonstop} one {# stop} other {# stops}}",
+    "refundable": "Refundable",
+    "non_refundable": "Non-refundable",
+    "changeable": "changeable",
+    "not_changeable": "no changes",
+    "checked_bag": "checked bag"
+  },
+  "HotelOffersTable": {
+    "hotel_column": "Hotel",
+    "room_column": "Room",
+    "cancellation_column": "Cancellation",
+    "total_column": "Total",
+    "stars": "{count, plural, one {# star} other {# stars}}",
+    "rating": "{rating}/10 from {reviews} reviews",
+    "free_until": "Free until {date} GMT",
+    "non_refundable": "Non-refundable",
+    "commission": "Commission {amount}",
+    "taxes_extra": "taxes extra"
   }
 }
