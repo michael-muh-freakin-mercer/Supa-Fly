@@ -50,6 +50,14 @@ export default async function DashboardLayout(props: DashboardLayoutProps) {
           </li>
           <li>
             <Link
+              href="/dashboard/bookings/"
+              className="border-none text-gray-700 hover:text-gray-900"
+            >
+              {t('bookings_link')}
+            </Link>
+          </li>
+          <li>
+            <Link
               href="/dashboard/user-profile/"
               className="border-none text-gray-700 hover:text-gray-900"
             >

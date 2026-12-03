@@ -57,7 +57,8 @@
     "dashboard_link": "Tableau de bord",
     "user_profile_link": "Gérer votre compte",
     "sign_out": "Se déconnecter",
-    "suppliers_link": "Fournisseurs"
+    "suppliers_link": "Fournisseurs",
+    "bookings_link": "Réservations"
   },
   "DashboardPage": {
     "not_connected": "SpinTrip n'est pas connecté. Ajoutez SPINTRIP_SUPABASE_URL et SPINTRIP_SUPABASE_SECRET_KEY à .env.local, puis redémarrez le serveur de développement."
@@ -129,7 +130,10 @@
     "hotels_title": "Hôtels",
     "count": "{shown} offres sur {total}, trouvées en {seconds} s",
     "empty": "Aucune offre.",
-    "error": "Nuitee Connect : {message}"
+    "error": "Nuitee Connect : {message}",
+    "pick_note": "Choisissez un vol, un hôtel ou les deux, puis vérifiez-les avant de réserver.",
+    "clear_button": "Effacer",
+    "review_button": "Vérifier et réserver"
   },
   "FlightOffersTable": {
     "airline_column": "Compagnie",
@@ -145,7 +149,9 @@
     "change_free": "modifications gratuites",
     "change_fee": "modifications payantes",
     "change_none": "non modifiable",
-    "checked_bag": "bagage en soute"
+    "checked_bag": "bagage en soute",
+    "pick_column": "Choisir",
+    "pick_label": "Choisir le vol {carrier}"
   },
   "HotelOffersTable": {
     "hotel_column": "Hôtel",
@@ -157,6 +163,93 @@
     "free_until": "Gratuite jusqu'au {date} GMT",
     "non_refundable": "Non remboursable",
     "commission": "Commission {amount}",
-    "taxes_extra": "taxes en sus"
+    "taxes_extra": "taxes en sus",
+    "pick_column": "Choisir",
+    "pick_label": "Choisir {hotel}"
+  },
+  "HeldTrip": {
+    "flight_title": "Vol : {carrier}",
+    "outbound": "Aller",
+    "return": "Retour",
+    "flight_expires": "Prix garanti jusqu'à {time}. Ensuite, relancez la recherche.",
+    "stay": "Du {checkin} au {checkout}",
+    "checkin_times": "arrivée dès {from}, départ avant {until}",
+    "free_until": "Annulation gratuite jusqu'au {date} GMT",
+    "non_refundable": "Non remboursable",
+    "commission": "Commission {amount}",
+    "hotel_changed": "Le prix ou les conditions ont changé depuis la recherche ({percent}). Vérifiez-les avant de réserver."
+  },
+  "BookTripPage": {
+    "back_link": "Retour à la recherche",
+    "nothing_picked": "Choisissez d'abord un vol, un hôtel ou les deux sur la page Fournisseurs.",
+    "flight_failed": "Ce vol ne peut pas être réservé. {message}",
+    "hotel_failed": "Cet hôtel ne peut pas être bloqué. {message}"
+  },
+  "TripBookingForm": {
+    "title": "Voyageurs",
+    "traveler_legend": "Voyageur {number}",
+    "first_name_label": "Prénom",
+    "last_name_label": "Nom",
+    "birthday_label": "Date de naissance",
+    "gender_label": "Genre",
+    "gender_choose": "Choisir",
+    "gender_f": "Femme",
+    "gender_m": "Homme",
+    "nationality_label": "Nationalité (2 lettres)",
+    "contact_legend": "Contact",
+    "email_label": "E-mail",
+    "phone_country_label": "Indicatif",
+    "phone_label": "Téléphone",
+    "error_invalid": "Vérifiez ces champs : {detail}",
+    "error_mode_changed": "Nuitee Connect est passé du bac à sable au réel, ou l'inverse, depuis le chargement. Rechargez la page.",
+    "error_hold_failed": "Rien n'a été réservé. Nuitee a refusé le blocage : {detail}",
+    "error_price_changed": "Rien n'a été réservé : le total est passé à {total}. Cochez la case et réservez de nouveau pour l'accepter.",
+    "confirm_sandbox": "Réserver dans le bac à sable. Rien n'est débité.",
+    "confirm_live": "Réserver pour de vrai. {total} est débité sur la carte du compte Nuitee.",
+    "submit": "Réserver pour {total}",
+    "submitting": "Réservation en cours. Cela peut prendre une minute ; gardez la page ouverte."
+  },
+  "TripItemCard": {
+    "kind_flight": "Vol",
+    "kind_hotel": "Hôtel",
+    "dates": "Du {start} au {end}",
+    "live_status": "Nuitee : {status}",
+    "status_booking": "Réservation en cours",
+    "status_booking_note": "L'appel à Nuitee n'a pas abouti. Vérifiez sur Nuitee avant de réserver de nouveau.",
+    "status_booked": "Réservé",
+    "status_booked_note": "Confirmé par Nuitee.",
+    "status_failed": "Échec",
+    "status_failed_note": "Nuitee a refusé la réservation.",
+    "status_unknown": "À vérifier",
+    "status_unknown_note": "L'appel a expiré, la réservation existe peut-être. Vérifiez sur Nuitee avant de réserver de nouveau.",
+    "status_not_booked": "Non réservé",
+    "status_not_booked_note": "Ignoré car le vol n'a pas été réservé.",
+    "status_cancel_pending": "Annulation en cours",
+    "status_cancel_pending_note": "La compagnie traite encore l'annulation.",
+    "status_cancelled": "Annulé",
+    "status_cancelled_note": "Annulé chez Nuitee.",
+    "total": "Total",
+    "commission": "Commission",
+    "booking_id": "Réservation Nuitee",
+    "confirmation": "Confirmation",
+    "refund": "Remboursement",
+    "cancel_quote": "Annuler maintenant rembourse {refund}, avec une pénalité de {penalty}.",
+    "cancel_confirm_sandbox": "Annuler cette réservation de test",
+    "cancel_confirm_live": "Annuler pour de vrai. Des frais peuvent s'appliquer.",
+    "cancel_button": "Annuler la réservation"
+  },
+  "BookingPage": {
+    "back_link": "Toutes les réservations",
+    "title": "Voyage {id} : {traveler}",
+    "reference": "Référence {reference}"
+  },
+  "BookingsPage": {
+    "title": "Réservations",
+    "empty": "Aucune réservation. Réservez depuis la page Fournisseurs.",
+    "trip_column": "Voyage",
+    "traveler_column": "Voyageur",
+    "items_column": "Réservations",
+    "total_column": "Total",
+    "trip_link": "Voyage {id}"
   }
 }

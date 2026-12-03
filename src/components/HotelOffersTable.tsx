@@ -19,6 +19,7 @@ export const HotelOffersTable = async (props: { offers: HotelOffer[] }) => {
     <table className="mt-2 w-full text-left text-sm">
       <thead className="text-slate-500">
         <tr>
+          <th className="py-1 font-medium">{t('pick_column')}</th>
           <th className="py-1 font-medium">{t('hotel_column')}</th>
           <th className="py-1 font-medium">{t('room_column')}</th>
           <th className="py-1 font-medium">{t('cancellation_column')}</th>
@@ -28,6 +29,15 @@ export const HotelOffersTable = async (props: { offers: HotelOffer[] }) => {
       <tbody>
         {props.offers.map((offer) => (
           <tr key={offer.offerId} className="border-t border-slate-100 align-top">
+            <td className="py-2 pr-2">
+              <input
+                type="radio"
+                name="hotel"
+                value={offer.offerId}
+                aria-label={t('pick_label', { hotel: offer.name })}
+                className="size-4"
+              />
+            </td>
             <td className="py-2">
               <span className="block">{offer.name}</span>
               <span className="block text-xs text-slate-500">

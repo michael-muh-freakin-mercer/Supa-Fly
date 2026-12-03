@@ -57,7 +57,8 @@
     "dashboard_link": "Dashboard",
     "user_profile_link": "Manage your account",
     "sign_out": "Sign out",
-    "suppliers_link": "Suppliers"
+    "suppliers_link": "Suppliers",
+    "bookings_link": "Bookings"
   },
   "DashboardPage": {
     "not_connected": "SpinTrip isn't connected. Add SPINTRIP_SUPABASE_URL and SPINTRIP_SUPABASE_SECRET_KEY to .env.local, then restart the dev server."
@@ -129,7 +130,10 @@
     "hotels_title": "Hotels",
     "count": "{shown} of {total} offers, found in {seconds} s",
     "empty": "No offers.",
-    "error": "Nuitee Connect: {message}"
+    "error": "Nuitee Connect: {message}",
+    "pick_note": "Pick a flight, a hotel or both, then review them before booking.",
+    "clear_button": "Clear",
+    "review_button": "Review and book"
   },
   "FlightOffersTable": {
     "airline_column": "Airline",
@@ -145,7 +149,9 @@
     "change_free": "free changes",
     "change_fee": "changes for a fee",
     "change_none": "no changes",
-    "checked_bag": "checked bag"
+    "checked_bag": "checked bag",
+    "pick_column": "Pick",
+    "pick_label": "Pick the {carrier} flight"
   },
   "HotelOffersTable": {
     "hotel_column": "Hotel",
@@ -157,6 +163,93 @@
     "free_until": "Free until {date} GMT",
     "non_refundable": "Non-refundable",
     "commission": "Commission {amount}",
-    "taxes_extra": "taxes extra"
+    "taxes_extra": "taxes extra",
+    "pick_column": "Pick",
+    "pick_label": "Pick {hotel}"
+  },
+  "HeldTrip": {
+    "flight_title": "Flight: {carrier}",
+    "outbound": "Outbound",
+    "return": "Return",
+    "flight_expires": "Price held until {time}. After that, search again.",
+    "stay": "{checkin} to {checkout}",
+    "checkin_times": "check-in from {from}, check-out by {until}",
+    "free_until": "Free cancellation until {date} GMT",
+    "non_refundable": "Non-refundable",
+    "commission": "Commission {amount}",
+    "hotel_changed": "The price or terms changed since the search ({percent}). Check them before booking."
+  },
+  "BookTripPage": {
+    "back_link": "Back to the search",
+    "nothing_picked": "Pick a flight, a hotel or both on the Suppliers page first.",
+    "flight_failed": "The flight can't be booked. {message}",
+    "hotel_failed": "The hotel can't be held. {message}"
+  },
+  "TripBookingForm": {
+    "title": "Travelers",
+    "traveler_legend": "Traveler {number}",
+    "first_name_label": "First name",
+    "last_name_label": "Last name",
+    "birthday_label": "Birthday",
+    "gender_label": "Gender",
+    "gender_choose": "Choose",
+    "gender_f": "Female",
+    "gender_m": "Male",
+    "nationality_label": "Nationality (2 letters)",
+    "contact_legend": "Contact",
+    "email_label": "Email",
+    "phone_country_label": "Country code",
+    "phone_label": "Phone",
+    "error_invalid": "Check these fields: {detail}",
+    "error_mode_changed": "Nuitee Connect switched between sandbox and live since this page loaded. Reload the page.",
+    "error_hold_failed": "Nothing was booked. Nuitee refused the hold: {detail}",
+    "error_price_changed": "Nothing was booked: the total rose to {total}. Tick the box and book again to accept it.",
+    "confirm_sandbox": "Book in the sandbox. Nothing is charged.",
+    "confirm_live": "Book for real. {total} is charged to the card on the Nuitee account.",
+    "submit": "Book for {total}",
+    "submitting": "Booking. This can take a minute; keep the page open."
+  },
+  "TripItemCard": {
+    "kind_flight": "Flight",
+    "kind_hotel": "Hotel",
+    "dates": "{start} to {end}",
+    "live_status": "Nuitee: {status}",
+    "status_booking": "Booking",
+    "status_booking_note": "The call to Nuitee didn't finish. Check Nuitee before booking again.",
+    "status_booked": "Booked",
+    "status_booked_note": "Confirmed by Nuitee.",
+    "status_failed": "Failed",
+    "status_failed_note": "Nuitee refused the booking.",
+    "status_unknown": "Check Nuitee",
+    "status_unknown_note": "The call timed out, so it may be booked. Check Nuitee before booking again.",
+    "status_not_booked": "Not booked",
+    "status_not_booked_note": "Skipped because the flight didn't book.",
+    "status_cancel_pending": "Cancellation pending",
+    "status_cancel_pending_note": "The airline is still processing the cancellation.",
+    "status_cancelled": "Cancelled",
+    "status_cancelled_note": "Cancelled at Nuitee.",
+    "total": "Total",
+    "commission": "Commission",
+    "booking_id": "Nuitee booking",
+    "confirmation": "Confirmation",
+    "refund": "Refund",
+    "cancel_quote": "Cancelling now refunds {refund}, with a penalty of {penalty}.",
+    "cancel_confirm_sandbox": "Cancel this sandbox booking",
+    "cancel_confirm_live": "Cancel for real. Fees may apply.",
+    "cancel_button": "Cancel booking"
+  },
+  "BookingPage": {
+    "back_link": "All bookings",
+    "title": "Trip {id}: {traveler}",
+    "reference": "Reference {reference}"
+  },
+  "BookingsPage": {
+    "title": "Bookings",
+    "empty": "No bookings yet. Book one from the Suppliers page.",
+    "trip_column": "Trip",
+    "traveler_column": "Traveler",
+    "items_column": "Bookings",
+    "total_column": "Total",
+    "trip_link": "Trip {id}"
   }
 }

@@ -355,13 +355,23 @@ export const parseFlightOffers = (body: unknown) => {
 export const flightVerifySchema = z
   .object({
     data: oneOrFirst(
-      z.object({ journey: z.object({ pricing: z.object({ display: flightPriceSchema }) }) }),
+      z.object({
+        journey: flightOfferSchema
+          .omit({ offerId: true })
+          .extend({ segments: z.array(segmentSchema).min(1) }),
+      }),
     ),
   })
-  .transform((body) => ({
-    total: body.data.journey.pricing.display.total,
-    currency: body.data.journey.pricing.display.currency,
-  }));
+  .transform((body) => body.data.journey);
+
+/**
+ * Turns a verified journey into an offer, with the price and terms as they stand now.
+ * @param offerId - The offer that was verified.
+ * @param journey - The verified journey.
+ * @returns The offer, or undefined when the journey has no outbound leg.
+ */
+export const toVerifiedFlight = (offerId: string, journey: z.output<typeof flightVerifySchema>) =>
+  toFlightOffers({ segments: journey.segments, offers: [{ ...journey, offerId }] }).at(0);
 
 export const flightPrebookSchema = z
   .object({
@@ -646,9 +656,15 @@ export const hotelPrebookSchema = z
   .object({
     data: z.object({
       prebookId: z.string(),
+      hotelId: z.string(),
+      checkin: z.string(),
+      checkout: z.string(),
       price: z.number(),
       currency: z.string(),
       commission: z.number().optional(),
+      priceDifferencePercent: z.number().nullish(),
+      cancellationChanged: z.boolean().nullish(),
+      boardChanged: z.boolean().nullish(),
       roomTypes: z.array(z.object({ rates: z.array(hotelRateSchema) })).optional(),
     }),
   })
@@ -657,13 +673,47 @@ export const hotelPrebookSchema = z
 
     return {
       prebookId: body.data.prebookId,
+      hotelId: body.data.hotelId,
+      checkin: body.data.checkin,
+      checkout: body.data.checkout,
       price: body.data.price,
       currency: body.data.currency,
       commission: body.data.commission,
+      roomName: rate?.name,
+      board: rate?.boardName,
       refundable: rate?.cancellationPolicies?.refundableTag === 'RFN',
       cancelBy: rate?.cancellationPolicies?.cancelPolicyInfos?.[0]?.cancelTime,
+      priceChangePercent: body.data.priceDifferencePercent ?? 0,
+      termsChanged: Boolean(body.data.cancellationChanged) || Boolean(body.data.boardChanged),
     };
   });
+
+/**
+ * Reads an empty string as missing.
+ * @param value - The value.
+ * @returns The value, or undefined when empty.
+ */
+const nonEmpty = (value: string | undefined) => (value === '' ? undefined : value);
+
+export const hotelDetailsSchema = z
+  .object({
+    data: z.object({
+      name: z.string(),
+      address: z.string().optional(),
+      city: z.string().optional(),
+      starRating: z.number().optional(),
+      checkinCheckoutTimes: z
+        .object({ checkin_start: z.string().optional(), checkout: z.string().optional() })
+        .optional(),
+    }),
+  })
+  .transform((body) => ({
+    name: body.data.name,
+    address: [body.data.address, body.data.city].filter(Boolean).join(', '),
+    stars: body.data.starRating,
+    checkinFrom: nonEmpty(body.data.checkinCheckoutTimes?.checkin_start),
+    checkoutBy: nonEmpty(body.data.checkinCheckoutTimes?.checkout),
+  }));
 
 const hotelBookingFields = z.object({
   bookingId: z.string(),

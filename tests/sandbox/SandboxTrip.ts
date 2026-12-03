@@ -77,7 +77,7 @@ export const sandboxTrip = {
    * Prebooks the first hotel that holds, down the list, since sandbox prebooks often fail.
    * @param client - The sandbox client.
    * @param offers - The hotel offers, best first.
-   * @returns The first hotel prebook that held.
+   * @returns The first hotel prebook that held, with its offer.
    * @throws {NuiteeError} When none of the first six hold.
    */
   prebookFirstHotel: async (client: NuiteeClient, offers: HotelOffer[]) => {
@@ -87,7 +87,13 @@ export const sandboxTrip = {
       try {
         // One at a time: a later hotel is only worth trying if this one failed.
         // oxlint-disable-next-line no-await-in-loop
-        return { ...(await client.prebookHotel(offer.offerId)), hotelName: offer.name };
+        const hold = await client.prebookHotel(offer.offerId);
+
+        return {
+          ...hold,
+          offerId: offer.offerId,
+          hotelName: offer.name,
+        };
       } catch (error) {
         if (!(error instanceof NuiteeError)) {
           throw error;

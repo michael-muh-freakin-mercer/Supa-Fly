@@ -38,6 +38,8 @@ The Suppliers page and `src/libs/NuiteeConnect.ts` call Nuitee Connect (LiteAPI)
 - `LITEAPI_PROD_KEY`: the production key (`prod_…`). Used only when `LITEAPI_LIVE=1` is also set.
 - `LITEAPI_LIVE`: set to `1` to search and book live, charged to the card saved on the Nuitee account. With it on and no production key, nothing runs.
 
+To book, pick a flight, a hotel or both in the Suppliers results, then **Review and book**. The review page re-prices the flight and holds the hotel; booking holds both again, books the flight, then the hotel, and saves every booking. **Bookings** lists them, with each one's status at Nuitee and a cancel button. Run `npm run db:migrate` once to create the booking tables.
+
 ## Scripts
 
 | Command | What it does |

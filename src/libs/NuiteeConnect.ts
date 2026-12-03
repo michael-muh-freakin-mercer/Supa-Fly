@@ -9,6 +9,7 @@ import {
   hotelBookingListSchema,
   hotelBookingSchema,
   hotelCancellationSchema,
+  hotelDetailsSchema,
   hotelPrebookSchema,
   NO_AVAILABILITY,
   NuiteeError,
@@ -17,6 +18,7 @@ import {
   pickNuiteeKey,
   rateLimitDelayMs,
   readNuiteeError,
+  toVerifiedFlight,
 } from '@/utils/NuiteeConnect';
 import { Env } from './Env';
 import { logger } from './Logger';
@@ -226,9 +228,9 @@ const createNuiteeClient = (config: { state: 'live' | 'sandbox'; apiKey: string 
     },
 
     /**
-     * Re-prices one offer just before prebooking it.
+     * Re-prices one offer before prebooking it. The offer stays valid until `expiresAt`, about 20 minutes.
      * @param offerId - The offer from the search.
-     * @returns The current total and currency.
+     * @returns The offer as it stands now: price, legs and fare terms.
      */
     verifyFlight: async (offerId: string) => {
       const { body } = await call({
@@ -239,7 +241,19 @@ const createNuiteeClient = (config: { state: 'live' | 'sandbox'; apiKey: string 
         body: { offerId },
       });
 
-      return parseResponse(flightVerifySchema, { body, endpoint: 'POST /flights/verify' });
+      const journey = parseResponse(flightVerifySchema, { body, endpoint: 'POST /flights/verify' });
+      const offer = toVerifiedFlight(offerId, journey);
+
+      if (!offer) {
+        throw new NuiteeError({
+          status: 200,
+          code: 'unexpected_response',
+          endpoint: 'POST /flights/verify',
+          message: 'the verified journey has no outbound leg',
+        });
+      }
+
+      return offer;
     },
 
     /**
@@ -421,6 +435,23 @@ const createNuiteeClient = (config: { state: 'live' | 'sandbox'; apiKey: string 
       });
 
       return parseResponse(hotelPrebookSchema, { body, endpoint: 'POST /rates/prebook' });
+    },
+
+    /**
+     * Reads a hotel's name, address and check-in times.
+     * @param hotelId - The hotel, as the prebook names it.
+     * @returns The hotel.
+     */
+    getHotel: async (hotelId: string) => {
+      const path = `/data/hotel?hotelId=${encodeURIComponent(hotelId)}`;
+      const { body } = await call({
+        method: 'GET',
+        host: API_HOST,
+        path,
+        timeoutMs: SEARCH_TIMEOUT_MS,
+      });
+
+      return parseResponse(hotelDetailsSchema, { body, endpoint: 'GET /data/hotel' });
     },
 
     /**

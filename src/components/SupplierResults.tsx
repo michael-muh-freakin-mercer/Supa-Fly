@@ -1,4 +1,5 @@
-import { getFormatter, getTranslations } from 'next-intl/server';
+import { getFormatter, getLocale, getTranslations } from 'next-intl/server';
+import { getPathname } from '@/libs/I18nNavigation';
 import { getNuitee } from '@/libs/NuiteeConnect';
 import type { SupplierSearch } from '@/validations/SupplierSearchValidation';
 import { FlightOffersTable } from './FlightOffersTable';
@@ -84,8 +85,19 @@ export const SupplierResults = async (props: { search: SupplierSearch }) => {
         })
       : '';
 
+  const hasOffers = [flights, hotels].some(
+    (result) => result.status === 'fulfilled' && result.value.offers.length > 0,
+  );
+
+  // A plain GET form: picking offers costs no new search, and the booking page holds them fresh.
   return (
-    <div className="space-y-6">
+    <form
+      method="get"
+      action={getPathname({ href: '/dashboard/suppliers/book', locale: await getLocale() })}
+      className="space-y-6"
+    >
+      <input type="hidden" name="adults" value={props.search.adults} />
+
       <ResultSection title={t('flights_title')} note={note(flights)} error={error(flights)}>
         {flights.status === 'fulfilled' && flights.value.offers.length > 0 ? (
           <FlightOffersTable offers={flights.value.offers.slice(0, SHOWN)} />
@@ -101,6 +113,24 @@ export const SupplierResults = async (props: { search: SupplierSearch }) => {
           <p className="mt-4 text-slate-500">{t('empty')}</p>
         )}
       </ResultSection>
-    </div>
+
+      {hasOffers && (
+        <div className="sticky bottom-4 flex flex-wrap items-center justify-end gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-lg">
+          <p className="mr-auto text-sm text-slate-500">{t('pick_note')}</p>
+          <button
+            type="reset"
+            className="rounded-lg px-4 py-2 font-semibold text-slate-600 hover:text-slate-900"
+          >
+            {t('clear_button')}
+          </button>
+          <button
+            type="submit"
+            className="rounded-lg bg-indigo-600 px-4 py-2 font-semibold text-white hover:bg-indigo-700"
+          >
+            {t('review_button')}
+          </button>
+        </div>
+      )}
+    </form>
   );
 };

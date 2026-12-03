@@ -9,7 +9,9 @@ import { defineConfig } from 'vitest/config';
 const sandbox = process.env.VITEST_SANDBOX;
 const sandboxTests = [
   ...(sandbox ? ['tests/sandbox/NuiteeSearch.test.ts'] : []),
-  ...(sandbox === 'book' ? ['tests/sandbox/NuiteeBooking.test.ts'] : []),
+  ...(sandbox === 'book'
+    ? ['tests/sandbox/NuiteeBooking.test.ts', 'tests/sandbox/TripBooking.test.ts']
+    : []),
 ];
 const sandboxProjects: TestProjectInlineConfiguration[] =
   sandboxTests.length > 0
