@@ -4,8 +4,7 @@
     "about_link": "About",
     "counter_link": "Counter",
     "portfolio_link": "Portfolio",
-    "sign_in_link": "Sign in",
-    "sign_up_link": "Sign up"
+    "sign_in_link": "Sign in"
   },
   "BaseTemplate": {
     "description": "Build fast. Ship faster.",
@@ -52,19 +51,49 @@
     "meta_title": "Sign in",
     "meta_description": "Seamlessly sign in to your account with our user-friendly login process."
   },
-  "SignUp": {
-    "meta_title": "Sign up",
-    "meta_description": "Effortlessly create an account through our intuitive sign-up process."
-  },
-  "Dashboard": {
-    "hello_message": "Hello {email}!"
-  },
   "DashboardLayout": {
     "meta_title": "Dashboard",
     "meta_description": "Manage your account from the dashboard.",
     "dashboard_link": "Dashboard",
     "user_profile_link": "Manage your account",
     "sign_out": "Sign out"
+  },
+  "DashboardPage": {
+    "not_connected": "SpinTrip isn't connected. Add SPINTRIP_SUPABASE_URL and SPINTRIP_SUPABASE_SECRET_KEY to .env.local, then restart the dev server."
+  },
+  "KillSwitchPanel": {
+    "title": "Kill switch",
+    "running": "Bookings are running",
+    "paused": "Bookings are paused",
+    "updated_at": "Last changed {date}",
+    "pause_button": "Pause bookings",
+    "resume_button": "Resume bookings",
+    "missing": "The spin_paused switch is missing from the switches table."
+  },
+  "WaitlistPanel": {
+    "title": "Waitlist",
+    "total": "Total sign-ups",
+    "last_7_days": "Last 7 days",
+    "states": "States",
+    "per_day_title": "Sign-ups per day, last 14 days (UTC)",
+    "top_states_title": "Top states",
+    "state_column": "State",
+    "count_column": "Sign-ups",
+    "empty": "No sign-ups yet."
+  },
+  "FunnelPanel": {
+    "title": "Funnel, last {days} days",
+    "description": "Production visitors only. Each visitor counts once per step.",
+    "step_column": "Step",
+    "visitors_column": "Visitors",
+    "share_column": "Share of landing page visitors",
+    "step_landing_view": "Viewed the landing page",
+    "step_demo_click": "Clicked the demo",
+    "step_app_open": "Opened the app",
+    "step_guardrails_done": "Set guardrails",
+    "step_spin_start": "Started a spin",
+    "step_reveal": "Saw a reveal",
+    "step_waitlist_join": "Joined the waitlist"
   },
   "LocaleSwitcher": {
     "change_language": "Change language"

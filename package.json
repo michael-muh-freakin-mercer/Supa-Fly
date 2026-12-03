@@ -35,6 +35,7 @@
     "@hookform/resolvers": "5.9.1",
     "@logtape/logtape": "2.3.1",
     "@sentry/nextjs": "10.70.0",
+    "@supabase/supabase-js": "2.120.0",
     "@t3-oss/env-nextjs": "0.13.11",
     "drizzle-orm": "0.45.2",
     "next": "16.4.6",
