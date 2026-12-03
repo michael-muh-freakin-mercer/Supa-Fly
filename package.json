@@ -18,6 +18,8 @@
     "check:i18n": "i18n-check -l src/locales -s en -u src -f next-intl",
     "commit": "commit",
     "test": "vitest run",
+    "test:sandbox": "dotenv -v VITEST_SANDBOX=1 -- vitest run --project sandbox",
+    "test:sandbox:book": "dotenv -v VITEST_SANDBOX=book -- vitest run --project sandbox",
     "test:e2e": "playwright test",
     "db-server:file": "pglite-server -m 100 --db=local.db --run 'npm run db:migrate'",
     "db-server:memory": "pglite-server -m 100 --run 'npm run db:migrate'",
