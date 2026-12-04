@@ -1,4 +1,3 @@
-import type { ProfileValues } from '@/validations/ProfileValidation';
 import type { FlightOffer, HotelOffer } from './NuiteeConnect';
 import type { AllInPrice } from './Pricing';
 
@@ -113,13 +112,3 @@ export type BuildResult = {
   packages: SitePackage[];
   nothingFits: 'budget' | 'dates' | 'nothing' | undefined;
 };
-
-/**
- * One questionnaire answer, with the questionnaire version it was given under.
- */
-type Answer<T> = { value: T; version: number; answeredAt: string };
-
-/**
- * A traveler's answers, by question.
- */
-export type ProfileAnswers = { [K in keyof ProfileValues]?: Answer<ProfileValues[K]> };

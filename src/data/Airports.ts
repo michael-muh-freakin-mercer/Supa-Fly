@@ -1,7 +1,7 @@
 /**
  * A fare region: where an airport sits, for the catalog's rough fares.
  */
-type FareRegion = 'NE' | 'SE' | 'MW' | 'SC' | 'MT' | 'W';
+export type FareRegion = 'NE' | 'SE' | 'MW' | 'SC' | 'MT' | 'W';
 
 /**
  * An airport a traveler can leave from.

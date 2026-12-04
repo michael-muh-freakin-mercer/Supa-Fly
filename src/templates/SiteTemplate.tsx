@@ -72,6 +72,9 @@ export const SiteTemplate = (props: { buildHref: string; children: React.ReactNo
           <Link href="/about" className="inline-flex min-h-11 items-center hover:text-paper">
             {t('about_link')}
           </Link>
+          <Link href="/profile" className="inline-flex min-h-11 items-center hover:text-paper">
+            {t('profile_link')}
+          </Link>
           <a href={SITE_LINKS.terms} className="inline-flex min-h-11 items-center hover:text-paper">
             {t('terms_link')}
           </a>

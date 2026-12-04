@@ -13,11 +13,11 @@ import type { PayAtHotelFee } from '@/utils/NuiteeConnect';
 import type {
   BuildProgress,
   BuildResult,
-  ProfileAnswers,
   SiteContact,
   SitePackage,
   TripRequest,
 } from '@/utils/SitePackage';
+import type { ProfileAnswers } from '@/validations/ProfileValidation';
 
 // This file defines the structure of your database tables using the Drizzle ORM.
 
