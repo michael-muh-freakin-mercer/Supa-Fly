@@ -1,6 +1,5 @@
 {
-  "name": "next-js-boilerplate",
-  "author": "Ixartz (https://github.com/ixartz)",
+  "name": "supa-fly",
   "type": "module",
   "scripts": {
     "dev:spotlight": "npx @spotlightjs/spotlight",
@@ -19,6 +18,8 @@
     "check:i18n": "i18n-check -l src/locales -s en -u src -f next-intl",
     "commit": "commit",
     "test": "vitest run",
+    "test:sandbox": "dotenv -v VITEST_SANDBOX=1 -- vitest run --project sandbox",
+    "test:sandbox:book": "dotenv -v VITEST_SANDBOX=book -- vitest run --project sandbox",
     "test:e2e": "playwright test",
     "db-server:file": "pglite-server -m 100 --db=local.db --run 'npm run db:migrate'",
     "db-server:memory": "pglite-server -m 100 --run 'npm run db:migrate'",
@@ -36,6 +37,7 @@
     "@hookform/resolvers": "5.9.1",
     "@logtape/logtape": "2.3.1",
     "@sentry/nextjs": "10.70.0",
+    "@supabase/supabase-js": "2.120.0",
     "@t3-oss/env-nextjs": "0.13.11",
     "drizzle-orm": "0.45.2",
     "next": "16.4.6",

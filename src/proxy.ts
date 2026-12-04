@@ -10,12 +10,7 @@ const handleI18nRouting = createMiddleware(routing);
 
 const isProtectedRoute = createRouteMatcher(['/dashboard(.*)', '/:locale/dashboard(.*)']);
 
-const isAuthPage = createRouteMatcher([
-  '/sign-in(.*)',
-  '/:locale/sign-in(.*)',
-  '/sign-up(.*)',
-  '/:locale/sign-up(.*)',
-]);
+const isAuthPage = createRouteMatcher(['/sign-in(.*)', '/:locale/sign-in(.*)']);
 
 // Improve security with Arcjet
 const aj = arcjet.withRule(
@@ -52,9 +47,15 @@ export default async function proxy(request: NextRequest, event: NextFetchEvent)
 
         const signInUrl = new URL(`${locale}/sign-in`, req.url);
 
-        await auth.protect({
+        const { userId } = await auth.protect({
           unauthenticatedUrl: signInUrl.toString(),
         });
+
+        // The dashboard holds SpinTrip's data and kill switch: only the admin gets in.
+        // Use `process.env` instead of Env to reduce bundle size in middleware
+        if (!process.env.ADMIN_USER_ID || userId !== process.env.ADMIN_USER_ID) {
+          return NextResponse.redirect(new URL(`${locale}/`, req.url));
+        }
       }
 
       return handleI18nRouting(req);

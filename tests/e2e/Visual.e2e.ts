@@ -7,7 +7,7 @@ test.describe('Visual testing', () => {
 
       await expect(
         page.getByRole('heading', {
-          name: 'Boilerplate Code for Your Next.js Project with Tailwind CSS',
+          name: 'Welcome to Supa Fly',
         }),
       ).toBeVisible();
 
@@ -43,7 +43,7 @@ test.describe('Visual testing', () => {
 
       await expect(
         page.getByRole('heading', {
-          name: 'Code de démarrage pour Next.js avec Tailwind CSS',
+          name: 'Bienvenue sur Supa Fly',
         }),
       ).toBeVisible();
 

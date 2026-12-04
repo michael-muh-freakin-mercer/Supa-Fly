@@ -1,7 +1,32 @@
 import react from '@vitejs/plugin-react';
 import { playwright } from '@vitest/browser-playwright';
 import { loadEnv } from 'vite';
+import type { TestProjectInlineConfiguration } from 'vitest/config';
 import { defineConfig } from 'vitest/config';
+
+// Tests against the real Nuitee Connect sandbox run only on request: `test:sandbox` searches and prebooks,
+// `test:sandbox:book` also books and cancels (on the sandbox's test card, so nothing is charged).
+const sandbox = process.env.VITEST_SANDBOX;
+const sandboxTests = [
+  ...(sandbox ? ['tests/sandbox/NuiteeSearch.test.ts'] : []),
+  ...(sandbox === 'book'
+    ? ['tests/sandbox/NuiteeBooking.test.ts', 'tests/sandbox/TripBooking.test.ts']
+    : []),
+];
+const sandboxProjects: TestProjectInlineConfiguration[] =
+  sandboxTests.length > 0
+    ? [
+        {
+          extends: true,
+          test: {
+            name: 'sandbox',
+            include: sandboxTests,
+            environment: 'node',
+            testTimeout: 180_000,
+          },
+        },
+      ]
+    : [];
 
 export default defineConfig({
   plugins: [react()],
@@ -23,6 +48,7 @@ export default defineConfig({
           environment: 'node',
         },
       },
+      ...sandboxProjects,
       {
         extends: true,
         test: {

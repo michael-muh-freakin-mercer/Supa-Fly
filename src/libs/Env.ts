@@ -6,6 +6,15 @@ export const Env = createEnv({
     ARCJET_KEY: z.string().startsWith('ajkey_').optional(),
     CLERK_SECRET_KEY: z.string().min(1),
     DATABASE_URL: z.string().min(1),
+    ADMIN_USER_ID: z.string().startsWith('user_').optional(),
+    SPINTRIP_SUPABASE_URL: z.url().optional(),
+    SPINTRIP_SUPABASE_SECRET_KEY: z.string().min(1).optional(),
+    LITEAPI_SANDBOX_KEY: z
+      .string()
+      .regex(/^sand(?:box)?_/u)
+      .optional(),
+    LITEAPI_PROD_KEY: z.string().startsWith('prod_').optional(),
+    LITEAPI_LIVE: z.literal('1').optional(),
   },
   client: {
     NEXT_PUBLIC_APP_URL: z.string().optional(),
@@ -26,6 +35,12 @@ export const Env = createEnv({
     ARCJET_KEY: process.env.ARCJET_KEY,
     CLERK_SECRET_KEY: process.env.CLERK_SECRET_KEY,
     DATABASE_URL: process.env.DATABASE_URL,
+    ADMIN_USER_ID: process.env.ADMIN_USER_ID,
+    SPINTRIP_SUPABASE_URL: process.env.SPINTRIP_SUPABASE_URL,
+    SPINTRIP_SUPABASE_SECRET_KEY: process.env.SPINTRIP_SUPABASE_SECRET_KEY,
+    LITEAPI_SANDBOX_KEY: process.env.LITEAPI_SANDBOX_KEY,
+    LITEAPI_PROD_KEY: process.env.LITEAPI_PROD_KEY,
+    LITEAPI_LIVE: process.env.LITEAPI_LIVE,
     NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
     NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY,
     NEXT_PUBLIC_LOGGING_LEVEL: process.env.NEXT_PUBLIC_LOGGING_LEVEL,

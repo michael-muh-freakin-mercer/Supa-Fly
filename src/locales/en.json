@@ -4,24 +4,22 @@
     "about_link": "About",
     "counter_link": "Counter",
     "portfolio_link": "Portfolio",
-    "sign_in_link": "Sign in",
-    "sign_up_link": "Sign up"
+    "sign_in_link": "Sign in"
   },
   "BaseTemplate": {
-    "description": "Starter code for your Nextjs Boilerplate with Tailwind CSS",
-    "footer_text": "© {year} {name}. Made with <author></author>.",
+    "description": "Build fast. Ship faster.",
+    "footer_text": "© {year} {name}. All rights reserved.",
     "main_navigation_label": "Main navigation"
   },
   "Index": {
-    "meta_title": "Next.js Boilerplate Presentation",
-    "meta_description": "Next js Boilerplate is the perfect starter code for your project. Build your React application with the Next.js framework.",
-    "sponsors_title": "Sponsors",
-    "zap_emoji_label": "Zap"
+    "meta_title": "Supa Fly",
+    "meta_description": "Supa Fly: build fast, ship faster.",
+    "hero_title": "Welcome to Supa Fly",
+    "hero_description": "This is your home page. Replace this text with what Supa Fly does."
   },
   "Counter": {
     "meta_title": "Counter",
-    "meta_description": "An example of DB operation",
-    "security_powered_by": "Security, bot detection and rate limiting powered by"
+    "meta_description": "An example of DB operation"
   },
   "CounterForm": {
     "presentation": "The counter is stored in the database and incremented by the value you provide.",
@@ -35,44 +33,233 @@
   "About": {
     "meta_title": "About",
     "meta_description": "About page description",
-    "about_paragraph": "Welcome to our About page! We are a team of passionate individuals dedicated to creating amazing software.",
-    "translation_powered_by": "Translation powered by"
+    "about_paragraph": "Welcome to our About page! We are a team of passionate individuals dedicated to creating amazing software."
   },
   "Portfolio": {
     "meta_title": "Portfolio",
     "meta_description": "Welcome to my portfolio page!",
     "presentation": "Welcome to my portfolio page! Here you will find a carefully curated collection of my work and accomplishments. Through this portfolio, I'm to showcase my expertise, creativity, and the value I can bring to your projects.",
-    "portfolio_name": "Portfolio {name}",
-    "error_reporting_powered_by": "Error reporting powered by"
+    "portfolio_name": "Portfolio {name}"
   },
   "PortfolioSlug": {
     "meta_title": "Portfolio {slug}",
     "meta_description": "Portfolio {slug} description",
     "header": "Portfolio {slug}",
-    "content": "Created a set of promotional materials and branding elements for a corporate event. Crafted a visually unified theme, encompassing a logo, posters, banners, and digital assets. Integrated the client's brand identity while infusing it with a contemporary and innovative approach.",
-    "code_review_powered_by": "Code review powered by"
+    "content": "Created a set of promotional materials and branding elements for a corporate event. Crafted a visually unified theme, encompassing a logo, posters, banners, and digital assets. Integrated the client's brand identity while infusing it with a contemporary and innovative approach."
   },
   "SignIn": {
     "meta_title": "Sign in",
     "meta_description": "Seamlessly sign in to your account with our user-friendly login process."
-  },
-  "SignUp": {
-    "meta_title": "Sign up",
-    "meta_description": "Effortlessly create an account through our intuitive sign-up process."
-  },
-  "Dashboard": {
-    "hello_message": "Hello {email}!",
-    "alternative_message": "Need advanced features? Multi-tenancy & Teams, Roles & Permissions, Shadcn UI, End-to-End Typesafety with oRPC, Stripe Payment, Light / Dark mode. Try <url></url>.",
-    "max_message": "Or, need a Self-hosted auth stack (Better Auth)? Try <url></url>."
   },
   "DashboardLayout": {
     "meta_title": "Dashboard",
     "meta_description": "Manage your account from the dashboard.",
     "dashboard_link": "Dashboard",
     "user_profile_link": "Manage your account",
-    "sign_out": "Sign out"
+    "sign_out": "Sign out",
+    "suppliers_link": "Suppliers",
+    "bookings_link": "Bookings"
+  },
+  "DashboardPage": {
+    "not_connected": "SpinTrip isn't connected. Add SPINTRIP_SUPABASE_URL and SPINTRIP_SUPABASE_SECRET_KEY to .env.local, then restart the dev server."
+  },
+  "KillSwitchPanel": {
+    "title": "Kill switch",
+    "running": "Bookings are running",
+    "paused": "Bookings are paused",
+    "updated_at": "Last changed {date}",
+    "pause_button": "Pause bookings",
+    "resume_button": "Resume bookings",
+    "missing": "The spin_paused switch is missing from the switches table."
+  },
+  "WaitlistPanel": {
+    "title": "Waitlist",
+    "total": "Total sign-ups",
+    "last_7_days": "Last 7 days",
+    "states": "States",
+    "per_day_title": "Sign-ups per day, last 14 days (UTC)",
+    "top_states_title": "Top states",
+    "state_column": "State",
+    "count_column": "Sign-ups",
+    "empty": "No sign-ups yet."
+  },
+  "FunnelPanel": {
+    "title": "Funnel, last {days} days",
+    "description": "Production visitors only. Each visitor counts once per step.",
+    "step_column": "Step",
+    "visitors_column": "Visitors",
+    "share_column": "Share of landing page visitors",
+    "step_landing_view": "Viewed the landing page",
+    "step_demo_click": "Clicked the demo",
+    "step_app_open": "Opened the app",
+    "step_guardrails_done": "Set guardrails",
+    "step_spin_start": "Started a spin",
+    "step_reveal": "Saw a reveal",
+    "step_waitlist_join": "Joined the waitlist"
   },
   "LocaleSwitcher": {
     "change_language": "Change language"
+  },
+  "SuppliersPage": {
+    "search_title": "Search Nuitee Connect",
+    "invalid_search": "Check the airports, dates, travelers and margin.",
+    "searching": "Searching flights and hotels. This can take 15 seconds."
+  },
+  "NuiteeStatusPanel": {
+    "title": "Nuitee Connect",
+    "sandbox": "Sandbox",
+    "sandbox_note": "Test bookings only. Nothing is charged.",
+    "live": "Live",
+    "live_note": "Real bookings, charged to the card saved on the Nuitee account.",
+    "off": "Not connected",
+    "off_note": "Add LITEAPI_SANDBOX_KEY to .env.local, then restart the dev server.",
+    "live_key_missing": "Live key missing",
+    "live_key_missing_note": "LITEAPI_LIVE is on but LITEAPI_PROD_KEY isn't set, so nothing is searched or booked."
+  },
+  "SupplierSearchForm": {
+    "from_label": "From",
+    "to_label": "To",
+    "depart_label": "Depart",
+    "return_label": "Return",
+    "adults_label": "Adults",
+    "margin_label": "Hotel margin (%)",
+    "submit": "Search"
+  },
+  "SupplierResults": {
+    "flights_title": "Flights",
+    "hotels_title": "Hotels",
+    "count": "{shown} of {total} offers, found in {seconds} s",
+    "empty": "No offers.",
+    "error": "Nuitee Connect: {message}",
+    "pick_note": "Pick a flight, a hotel or both, then review them before booking.",
+    "clear_button": "Clear",
+    "review_button": "Review and book",
+    "sandbox_airline_note": "In the sandbox only Nuitee Air books, so its cheapest offer is listed first."
+  },
+  "FlightOffersTable": {
+    "airline_column": "Airline",
+    "outbound_column": "Outbound",
+    "return_column": "Return",
+    "fare_column": "Fare",
+    "total_column": "Total",
+    "stops": "{count, plural, =0 {Nonstop} one {# stop} other {# stops}}",
+    "refund_free": "Refundable",
+    "refund_fee": "Refundable with a fee",
+    "refund_none": "Non-refundable",
+    "voucher_only": "(as a voucher)",
+    "change_free": "free changes",
+    "change_fee": "changes for a fee",
+    "change_none": "no changes",
+    "checked_bag": "checked bag",
+    "pick_column": "Pick",
+    "pick_label": "Pick the {carrier} flight"
+  },
+  "HotelOffersTable": {
+    "hotel_column": "Hotel",
+    "room_column": "Room",
+    "cancellation_column": "Cancellation",
+    "total_column": "Total",
+    "stars": "{count, plural, one {# star} other {# stars}}",
+    "rating": "{rating}/10 from {reviews} reviews",
+    "free_until": "Free until {date} GMT",
+    "non_refundable": "Non-refundable",
+    "commission": "Commission {amount}",
+    "pick_column": "Pick",
+    "pick_label": "Pick {hotel}"
+  },
+  "HeldTrip": {
+    "flight_title": "Flight: {carrier}",
+    "outbound": "Outbound",
+    "return": "Return",
+    "flight_expires": "Price held until {time}. After that, search again.",
+    "stay": "{checkin} to {checkout}",
+    "checkin_times": "check-in from {from}, check-out by {until}",
+    "free_until": "Free cancellation until {date} GMT",
+    "non_refundable": "Non-refundable",
+    "commission": "Commission {amount}",
+    "hotel_changed": "The price or terms changed since the search ({percent}). Check them before booking."
+  },
+  "BookTripPage": {
+    "back_link": "Back to the search",
+    "nothing_picked": "Pick a flight, a hotel or both on the Suppliers page first.",
+    "flight_failed": "The flight can't be booked. {message}",
+    "hotel_failed": "The hotel can't be held. {message}"
+  },
+  "TripBookingForm": {
+    "title": "Travelers",
+    "traveler_legend": "Traveler {number}",
+    "first_name_label": "First name",
+    "last_name_label": "Last name",
+    "birthday_label": "Birthday",
+    "gender_label": "Gender",
+    "gender_choose": "Choose",
+    "gender_f": "Female",
+    "gender_m": "Male",
+    "nationality_label": "Nationality (2 letters)",
+    "contact_legend": "Contact",
+    "email_label": "Email",
+    "phone_country_label": "Country code",
+    "phone_label": "Phone",
+    "error_invalid": "Check these fields: {detail}",
+    "error_mode_changed": "Nuitee Connect switched between sandbox and live since this page loaded. Reload the page.",
+    "error_hold_failed": "Nothing was booked. Nuitee refused the hold: {detail}",
+    "error_price_changed": "Nothing was booked: the total rose to {total}. Tick the box and book again to accept it.",
+    "confirm_sandbox": "Book in the sandbox. Nothing is charged.",
+    "confirm_live": "Book for real. {total} is charged to the card on the Nuitee account.",
+    "submit": "Book for {total}",
+    "submitting": "Booking. This can take a minute; keep the page open."
+  },
+  "TripItemCard": {
+    "kind_flight": "Flight",
+    "kind_hotel": "Hotel",
+    "dates": "{start} to {end}",
+    "live_status": "Nuitee: {status}",
+    "status_booking": "Booking",
+    "status_booking_note": "The call to Nuitee didn't finish. Check Nuitee before booking again.",
+    "status_booked": "Booked",
+    "status_booked_note": "Confirmed by Nuitee.",
+    "status_failed": "Failed",
+    "status_failed_note": "Nuitee refused the booking.",
+    "status_unknown": "Check Nuitee",
+    "status_unknown_note": "The call timed out, so it may be booked. Check Nuitee before booking again.",
+    "status_not_booked": "Not booked",
+    "status_not_booked_note": "Skipped because the flight didn't book.",
+    "status_cancel_pending": "Cancellation pending",
+    "status_cancel_pending_note": "The airline is still processing the cancellation.",
+    "status_cancelled": "Cancelled",
+    "status_cancelled_note": "Cancelled at Nuitee.",
+    "total": "Total",
+    "commission": "Commission",
+    "booking_id": "Nuitee booking",
+    "confirmation": "Confirmation",
+    "refund": "Refund",
+    "cancel_quote": "Cancelling now refunds {refund}, with a penalty of {penalty}.",
+    "cancel_confirm_sandbox": "Cancel this sandbox booking",
+    "cancel_confirm_live": "Cancel for real. Fees may apply.",
+    "cancel_button": "Cancel booking",
+    "not_refunded": "Not refunded",
+    "hotel_cancel_free": "Free cancellation until {date} GMT.",
+    "hotel_cancel_late": "The free cancellation deadline ({date} GMT) has passed: cancelling may refund nothing.",
+    "hotel_cancel_none": "Non-refundable: cancelling refunds nothing, and the room is lost."
+  },
+  "BookingPage": {
+    "back_link": "All bookings",
+    "title": "Trip {id}: {traveler}",
+    "reference": "Reference {reference}"
+  },
+  "BookingsPage": {
+    "title": "Bookings",
+    "empty": "No bookings yet. Book one from the Suppliers page.",
+    "trip_column": "Trip",
+    "traveler_column": "Traveler",
+    "items_column": "Bookings",
+    "total_column": "Total",
+    "trip_link": "Trip {id}"
+  },
+  "PayAtHotelFees": {
+    "fee": "+ {amount} {description}, paid at the hotel",
+    "fee_unpriced": "+ {description}, paid at the hotel",
+    "fee_default": "taxes and fees",
+    "guest_total": "The guest pays {amount} in all"
   }
 }
