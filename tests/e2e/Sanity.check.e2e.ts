@@ -12,8 +12,17 @@ test.describe('Sanity', () => {
     test('displays the home page with its trip builder', async ({ page }) => {
       await page.goto('/');
 
-      await expect(page.getByRole('heading', { name: 'Someday is canceled.' })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Pick a trip. Pack a bag.' })).toBeVisible();
       await expect(page.getByRole('link', { name: 'Build my trip' })).toBeVisible();
+    });
+
+    test("opens the menu and goes to the editors' picks", async ({ page }) => {
+      await page.goto('/');
+      await page.getByRole('button', { name: 'Menu' }).click();
+      await page.getByRole('link', { name: "Editors' picks" }).click();
+
+      await expect(page).toHaveURL(/\/picks$/u);
+      await expect(page.getByRole('link', { name: "Editors' picks" })).toBeHidden();
     });
 
     test('navigates to the about page from the footer', async ({ page }) => {

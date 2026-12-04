@@ -36,15 +36,9 @@ export default async function IndexPage(props: IndexPageProps) {
           {t('hero_title')}
         </h1>
         <p className="mt-6 max-w-xl text-lg text-paper">{t('hero_body')}</p>
-        <div className="mt-8 flex flex-wrap items-center gap-6">
-          <Link href="/start" className={BUTTON_CLASS}>
-            {t('hero_cta')}
-          </Link>
-          <span className="scrawl text-3xl" aria-hidden="true">
-            {t('hero_scrawl')}
-          </span>
-        </div>
-        <p className="mt-4 text-sm text-dim">{t('hero_promise')}</p>
+        <Link href="/start" className={`${BUTTON_CLASS} mt-8`}>
+          {t('hero_cta')}
+        </Link>
       </section>
 
       <section aria-labelledby="picks-title" className="border-t border-rule py-10">

@@ -1,7 +1,8 @@
 import { useTranslations } from 'next-intl';
 import { Barlow, Barlow_Condensed, Overpass_Mono, Sedgwick_Ave } from 'next/font/google';
 import { LocaleSwitcher } from '@/components/LocaleSwitcher';
-import { SiteNavLink } from '@/components/SiteNavLink';
+import { SiteMenu } from '@/components/site/SiteMenu';
+import { Wordmark } from '@/components/site/Wordmark';
 import { Link } from '@/libs/I18nNavigation';
 import { SITE_LINKS } from '@/utils/SiteConfig';
 
@@ -37,26 +38,19 @@ export const SiteTemplate = (props: { buildHref: string; children: React.ReactNo
         {t('skip_link')}
       </a>
       <header className="border-b border-rule">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 px-4">
-          <Link
-            href="/"
-            className="flex min-h-12 items-center font-display text-3xl font-bold tracking-wide uppercase"
-          >
-            {t('wordmark')}
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-x-6 px-4">
+          <Link href="/" className="flex min-h-14 items-center py-2">
+            <Wordmark label={t('wordmark')} />
           </Link>
-          <nav aria-label={t('nav_label')} className="-mx-3 w-full sm:mx-0 sm:w-auto">
-            <ul className="flex flex-wrap font-display text-lg font-semibold tracking-wide uppercase">
-              <li>
-                <SiteNavLink href={props.buildHref}>{t('nav_build')}</SiteNavLink>
-              </li>
-              <li>
-                <SiteNavLink href="/picks">{t('nav_picks')}</SiteNavLink>
-              </li>
-              <li>
-                <SiteNavLink href="/trips">{t('nav_trips')}</SiteNavLink>
-              </li>
-            </ul>
-          </nav>
+          <SiteMenu
+            label={t('nav_label')}
+            button={t('menu_button')}
+            links={[
+              { href: props.buildHref, text: t('nav_build') },
+              { href: '/picks', text: t('nav_picks') },
+              { href: '/trips', text: t('nav_trips') },
+            ]}
+          />
         </div>
       </header>
 

@@ -28,8 +28,9 @@
   --color-spin: #f5a524;
   --color-spin-hot: #ffbf52;
 
-  /* Ours, not the airport's: marker white. */
+  /* Ours, not the airport's: marker white, and the sticker pink on the wordmark's dot alone. */
   --color-marker: #fffdf5;
+  --color-sticker: #ff4d9d;
 
   /* Errors. */
   --color-signal: #ff5a4d;
@@ -58,6 +59,68 @@
     font-family: var(--font-scrawl);
     color: var(--color-marker);
     transform: rotate(-4deg);
+  }
+
+  /* The wordmark: SPIN on board tiles, the tiles' top halves catching the light, and a sticker for the i's dot. */
+  .wordmark {
+    filter: drop-shadow(0 3px 8px rgb(0 0 0 / 0.55));
+  }
+  .wordmark-tiles {
+    padding: 3px;
+    border: 1px solid rgb(243 239 228 / 0.16);
+    border-radius: 6px;
+    background: var(--color-board);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
+  }
+  .wordmark-tile {
+    width: 1.25rem;
+    height: 1.875rem;
+    border-radius: 4px;
+    background: linear-gradient(#3b3831 0 50%, #211f1b 50%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.1),
+      inset 0 -1px 0 var(--color-board);
+    color: var(--color-paper);
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.875rem;
+    text-align: center;
+  }
+  .wordmark-dot {
+    position: absolute;
+    top: 0.1em;
+    left: 50%;
+    width: 0.31em;
+    height: 0.31em;
+    translate: -42% 0;
+    border: 2px solid var(--color-marker);
+    border-radius: 9999px;
+    background: radial-gradient(
+      circle at 34% 30%,
+      #ff86bd 0%,
+      var(--color-sticker) 50%,
+      #e7378a 100%
+    );
+  }
+
+  /* The nav dropdown hangs under its button, right edges lined up; without anchor positioning, under the header. */
+  .site-menu-button {
+    anchor-name: --site-menu;
+  }
+  .site-menu {
+    position-anchor: --site-menu;
+    inset: auto;
+    top: anchor(bottom);
+    right: anchor(right);
+    margin: 0.25rem 0 0;
+  }
+  @supports not (anchor-name: --site-menu) {
+    .site-menu {
+      position: fixed;
+      top: 4rem;
+      right: 1rem;
+    }
   }
 
   /* A departures-board row turning over to its new text. */
