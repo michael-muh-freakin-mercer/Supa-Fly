@@ -3,7 +3,7 @@ import * as z from 'zod';
 /**
  * The interests a traveler picks from, and that catalog places carry.
  */
-const INTEREST_TAGS = [
+export const INTEREST_TAGS = [
   'food',
   'live_music',
   'nightlife',

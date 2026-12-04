@@ -252,7 +252,8 @@
     "picks_cta": "See the picks",
     "spin_title": "Spin the globe",
     "spin_body": "No plan at all? Hold the button. The globe picks a place and doesn't explain itself.",
-    "spin_cta": "Spin it"
+    "spin_cta": "Spin it",
+    "picks_empty": "Nothing here yet. We're still arguing about where we'd go."
   },
   "AboutPage": {
     "meta_title": "About SpinTrip",
@@ -277,7 +278,8 @@
     "out": "Out",
     "back": "Back",
     "nonstop": "Nonstop",
-    "stops": "{count, plural, one {# stop} other {# stops}}"
+    "stops": "{count, plural, one {# stop} other {# stops}}",
+    "next_day": "+{days}"
   },
   "LegTermsList": {
     "hotel": "Hotel",
@@ -443,5 +445,53 @@
     "status_released": "Lapsed",
     "status_cancelled": "Cancelled",
     "status_needs_attention": "We're on it"
+  },
+  "PickCard": {
+    "price_prompt": "Pick dates to see the price"
+  },
+  "PicksPage": {
+    "meta_title": "Editors' picks",
+    "meta_description": "Trips we'd take ourselves. Pick your dates and we price them live, all-in.",
+    "title": "Editors' picks",
+    "intro": "Trips we'd take ourselves. Pick your dates and we price them for real: flight, hotel, all-in.",
+    "empty": "Nothing here yet. We're still arguing about where we'd go.",
+    "empty_cta": "Build my trip instead"
+  },
+  "PickPage": {
+    "meta_title": "{title} · Editors' pick",
+    "meta_fallback": "Editors' pick",
+    "photo_credit": "Photo: {credit}",
+    "nights": "Best at {min} to {max} nights.",
+    "day_ideas": "What we'd do",
+    "price_title": "Price it",
+    "priced_title": "Your price",
+    "other_dates": "Try other dates",
+    "still_pricing": "Still pricing this one.",
+    "refresh": "Check again",
+    "nothing_fits": "Those dates are full up. Your budget's fine. Your dates are the problem. Give us a few more days either side.",
+    "book_cta": "Book this trip"
+  },
+  "PickPricingForm": {
+    "checkin": "Leave on",
+    "checkout": "Come back on",
+    "origin": "Flying from",
+    "choose": "Choose an airport",
+    "adults": "Who's going",
+    "adults_count": "{count, plural, one {Just me} other {Two of us}}",
+    "board_caption": "Pricing your trip",
+    "board_flight": "Flight",
+    "board_hotel": "Hotel",
+    "board_pricing": "Pricing…",
+    "pricing_line": "Asking the airlines and the hotels. Live prices take a few seconds.",
+    "submit": "See the price",
+    "submit_pending": "Pricing…",
+    "error_required": "We need this one.",
+    "error_invalid_date": "That date doesn't look right.",
+    "error_dates_order": "Come back after you leave. That's how trips work.",
+    "error_past_date": "Pick a day from tomorrow on.",
+    "error_nights_range": "This one works best at {min} to {max} nights.",
+    "error_origin": "Pick the airport you're flying from.",
+    "error_form_blocked": "That's a lot of tries from here. Give it ten minutes.",
+    "error_form_unavailable": "That one's on us. Try again in a sec."
   }
 }

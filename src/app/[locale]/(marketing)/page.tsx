@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { PickCard } from '@/components/site/PickCard';
+import { getEditorsPicks } from '@/data/EditorsPicks';
 import { Link } from '@/libs/I18nNavigation';
 import { BUTTON_CLASS, QUIET_BUTTON_CLASS } from '@/utils/SiteConfig';
 
@@ -21,6 +23,7 @@ export default async function IndexPage(props: IndexPageProps) {
   const { locale } = await props.params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: 'IndexPage' });
+  const picks = getEditorsPicks().slice(0, 3);
 
   return (
     <>
@@ -48,7 +51,16 @@ export default async function IndexPage(props: IndexPageProps) {
         <h2 id="picks-title" className="font-display text-4xl font-bold uppercase">
           {t('picks_title')}
         </h2>
-        <p className="mt-2 max-w-xl text-dim">{t('picks_body')}</p>
+        <p className="mt-2 max-w-xl text-dim">
+          {picks.length > 0 ? t('picks_body') : t('picks_empty')}
+        </p>
+        {picks.length > 0 && (
+          <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {picks.map((pick) => (
+              <PickCard key={pick.slug} pick={pick} />
+            ))}
+          </div>
+        )}
         <Link href="/picks" className={`${QUIET_BUTTON_CLASS} mt-6`}>
           {t('picks_cta')}
         </Link>

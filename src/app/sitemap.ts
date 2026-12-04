@@ -1,11 +1,19 @@
 import type { MetadataRoute } from 'next';
+import { getEditorsPicks } from '@/data/EditorsPicks';
 import { routing } from '@/libs/I18nRouting';
 import { getBaseUrl, getI18nPath } from '@/utils/Helpers';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = getBaseUrl();
 
-  const routes = ['', '/about', '/start', '/picks', '/spin'];
+  const routes = [
+    '',
+    '/about',
+    '/start',
+    '/picks',
+    ...getEditorsPicks().map((pick) => `/picks/${pick.slug}`),
+    '/spin',
+  ];
 
   return routes.map((route) => ({
     url: `${baseUrl}${route}`,
