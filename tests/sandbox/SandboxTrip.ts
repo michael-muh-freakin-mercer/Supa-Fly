@@ -77,17 +77,22 @@ export const sandboxTrip = {
    * Prebooks the first hotel that holds, down the list, since sandbox prebooks often fail.
    * @param client - The sandbox client.
    * @param offers - The hotel offers, best first.
+   * @param options - Whether the traveler pays through the Payment SDK.
    * @returns The first hotel prebook that held, with its offer.
    * @throws {NuiteeError} When none of the first six hold.
    */
-  prebookFirstHotel: async (client: NuiteeClient, offers: HotelOffer[]) => {
+  prebookFirstHotel: async (
+    client: NuiteeClient,
+    offers: HotelOffer[],
+    options?: { usePaymentSdk?: boolean },
+  ) => {
     let lastError: unknown = new Error('no hotel offers');
 
     for (const offer of offers.slice(0, 6)) {
       try {
         // One at a time: a later hotel is only worth trying if this one failed.
         // oxlint-disable-next-line no-await-in-loop
-        const hold = await client.prebookHotel(offer.offerId);
+        const hold = await client.prebookHotel(offer.offerId, options);
 
         return {
           ...hold,
