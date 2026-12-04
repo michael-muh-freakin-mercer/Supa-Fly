@@ -31,7 +31,7 @@ Branch: `feat/spintrip-site`, from `main`. `feat/nuitee-connect` is already merg
 4. **Phase C: editors' picks.** Schema, the empty list, the docs template, the list and detail pages, and live pricing for a pick.
 5. **Phase D: the questionnaire and profile.** The cookie profile, one question per screen, the profile page and the trip request.
 6. **Phase E: trips built for you.** The catalog, shortlist and scoring, live pricing, validation, the why-it-fits line, the build API and the waiting board.
-7. **Phase F: the spin.** Port the globe and hold-to-spin. `/spin` and the home section. Make it mine.
+7. **Phase F: the spin.** Port the globe and hold-to-spin. `/spin` and the home section. Make it mine. Built, then taken out of the MVP by the founder (D-031); it's in commit `1c856df` to bring back.
 8. **Tests and checks.** Sandbox tests (`test:sandbox`, `test:sandbox:book`), E2E, and the client-bundle key check.
 
 ## How it fits together

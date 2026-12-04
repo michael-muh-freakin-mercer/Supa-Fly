@@ -25,7 +25,7 @@ const EARTH_RADIUS_MILES = 3959;
 const radians = (degrees: number) => (degrees * Math.PI) / 180;
 
 /**
- * What the shortlist needs to know: the traveler, the trip and the place pinned by a spin, if any.
+ * What the shortlist needs to know: the traveler, the trip and the place pinned in the link, if any.
  */
 export type ShortlistInput = {
   profile: CompleteProfile;
@@ -115,7 +115,7 @@ export const dropReason = (place: Destination, input: ShortlistInput) => {
  * Finds what a place has that the traveler asked for.
  * @param place - The place.
  * @param input - The traveler and the trip.
- * @returns The must-haves and other interests it has, whether the trip falls in its best month, and whether a spin
+ * @returns The must-haves and other interests it has, whether the trip falls in its best month, and whether the link
  * pinned it.
  */
 export const whyItFits = (place: Destination, input: ShortlistInput): WhyItFits => {
@@ -131,7 +131,7 @@ export const whyItFits = (place: Destination, input: ShortlistInput): WhyItFits 
 
 /**
  * Scores a place: 3 for each must-have it has, 1 for each other interest, 2 when the trip falls in its best month and
- * 1 when a spin pinned it.
+ * 1 when the link pinned it.
  * @param why - What the place has that the traveler asked for.
  * @returns The score.
  */

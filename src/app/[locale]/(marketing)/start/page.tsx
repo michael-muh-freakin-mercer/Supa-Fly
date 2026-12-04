@@ -29,7 +29,7 @@ export default async function StartPage(props: StartPageProps) {
   const answers = (await getProfileAnswers(readProfileId(await cookies()))) ?? {};
   const next = firstUnanswered(answers);
   const answered = answeredCount(answers);
-  // A place pinned by a spin rides along through the questions to the trip request.
+  // A place pinned in the link (`?place=`) rides along through the questions to the trip request.
   const pinned = query.place ? findDestination(query.place)?.id : undefined;
   const pin = pinned ? `?place=${pinned}` : '';
 

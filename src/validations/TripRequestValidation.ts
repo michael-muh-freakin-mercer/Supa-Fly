@@ -17,8 +17,8 @@ const MAX_NIGHTS = 14;
 const MAX_DAYS_OUT = 330;
 
 /**
- * The trip request: exact dates, the airport, the all-in budget in dollars, the occasion and the place pinned by a
- * spin, if any. Who's going comes from the profile.
+ * The trip request: exact dates, the airport, the all-in budget in dollars, the occasion and the place pinned in the
+ * link, if any. Who's going comes from the profile.
  */
 export const tripRequestSchema = z
   .object({

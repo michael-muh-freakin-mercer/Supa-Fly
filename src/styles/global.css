@@ -28,9 +28,8 @@
   --color-spin: #f5a524;
   --color-spin-hot: #ffbf52;
 
-  /* Ours, not the airport's: marker white, and the sticker pink on the SPIN button alone. */
+  /* Ours, not the airport's: marker white. */
   --color-marker: #fffdf5;
-  --color-sticker: #ff4d9d;
 
   /* Errors. */
   --color-signal: #ff5a4d;
@@ -59,34 +58,6 @@
     font-family: var(--font-scrawl);
     color: var(--color-marker);
     transform: rotate(-4deg);
-  }
-
-  /* The sticker: the SPIN button, and only the SPIN button. */
-  .sticker {
-    border: 5px solid var(--color-marker);
-    border-radius: 9999px;
-    background: radial-gradient(
-      circle at 32% 26%,
-      #ff86bd 0%,
-      var(--color-sticker) 42%,
-      #e7378a 100%
-    );
-    color: var(--color-board);
-    box-shadow:
-      inset 0 -8px 14px rgb(120 0 60 / 0.32),
-      inset 0 6px 10px rgb(255 255 255 / 0.22),
-      0 3px 0 #c9c2b0,
-      0 5px 0 rgb(0 0 0 / 0.45),
-      0 22px 34px -10px rgb(0 0 0 / 0.8),
-      0 0 60px -6px rgb(255 77 157 / 0.4);
-  }
-  .sticker[data-pressed] {
-    translate: 0 2px;
-    box-shadow:
-      inset 0 4px 12px rgb(80 0 40 / 0.45),
-      0 1px 0 #c9c2b0,
-      0 8px 14px -6px rgb(0 0 0 / 0.8),
-      0 0 90px 0 rgb(255 77 157 / 0.6);
   }
 
   /* A departures-board row turning over to its new text. */

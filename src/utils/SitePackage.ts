@@ -85,7 +85,7 @@ export type SiteContact = {
 
 /**
  * What the traveler asked for: dates, the airport they leave from and how many go. A build adds the all-in budget,
- * the occasion and, from a spin, a pinned place; a pick names itself.
+ * the occasion and, from the link, a pinned place; a pick names itself.
  */
 export type TripRequest = {
   checkin: string;

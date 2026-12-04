@@ -53,9 +53,6 @@ export const SiteTemplate = (props: { buildHref: string; children: React.ReactNo
                 <SiteNavLink href="/picks">{t('nav_picks')}</SiteNavLink>
               </li>
               <li>
-                <SiteNavLink href="/spin">{t('nav_spin')}</SiteNavLink>
-              </li>
-              <li>
                 <SiteNavLink href="/trips">{t('nav_trips')}</SiteNavLink>
               </li>
             </ul>

@@ -12,7 +12,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/start',
     '/picks',
     ...getEditorsPicks().map((pick) => `/picks/${pick.slug}`),
-    '/spin',
   ];
 
   return routes.map((route) => ({

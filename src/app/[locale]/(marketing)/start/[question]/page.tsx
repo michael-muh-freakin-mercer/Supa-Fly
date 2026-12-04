@@ -44,7 +44,7 @@ export default async function QuestionPage(props: QuestionPageProps) {
   const index = QUESTIONS.indexOf(question);
   const previous = QUESTIONS[index - 1];
   const fromProfile = query.from === 'profile';
-  // A place pinned by a spin rides along through the questions to the trip request.
+  // A place pinned in the link (`?place=`) rides along through the questions to the trip request.
   const pinned = query.place ? findDestination(query.place)?.id : undefined;
   const pin = pinned ? `?place=${pinned}` : '';
   const backHref = previous ? `/start/${previous}${pin}` : `/start${pin}`;

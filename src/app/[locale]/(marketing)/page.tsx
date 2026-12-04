@@ -1,8 +1,6 @@
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { PickCard } from '@/components/site/PickCard';
-import { SpinGame } from '@/components/spin/SpinGame';
-import { DESTINATIONS } from '@/data/Destinations';
 import { getEditorsPicks } from '@/data/EditorsPicks';
 import { Link } from '@/libs/I18nNavigation';
 import { BUTTON_CLASS, QUIET_BUTTON_CLASS } from '@/utils/SiteConfig';
@@ -66,25 +64,6 @@ export default async function IndexPage(props: IndexPageProps) {
         <Link href="/picks" className={`${QUIET_BUTTON_CLASS} mt-6`}>
           {t('picks_cta')}
         </Link>
-      </section>
-
-      <section aria-labelledby="spin-title" className="border-t border-rule py-10">
-        <h2 id="spin-title" className="font-display text-3xl font-bold uppercase">
-          {t('spin_title')}
-        </h2>
-        <p className="mt-2 max-w-xl text-dim">{t('spin_body')}</p>
-        <div className="mx-auto mt-6 max-w-2xl">
-          <SpinGame
-            compact
-            idPrefix="home-spin"
-            places={DESTINATIONS.map((place) => ({
-              id: place.id,
-              city: place.city,
-              lat: place.lat,
-              lon: place.lon,
-            }))}
-          />
-        </div>
       </section>
     </>
   );

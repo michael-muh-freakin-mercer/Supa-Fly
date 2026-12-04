@@ -231,7 +231,6 @@
     "nav_label": "Main navigation",
     "nav_build": "Build a trip",
     "nav_picks": "Editors' picks",
-    "nav_spin": "Spin",
     "nav_trips": "Your trips",
     "about_link": "About",
     "terms_link": "Terms",
@@ -251,8 +250,6 @@
     "picks_title": "Editors' picks",
     "picks_body": "Trips we'd take ourselves. Pick your dates and we'll price them for real.",
     "picks_cta": "See the picks",
-    "spin_title": "Spin the globe",
-    "spin_body": "No plan at all? Hold the sticker. The globe picks a place and doesn't explain itself.",
     "picks_empty": "Nothing here yet. We're still arguing about where we'd go."
   },
   "AboutPage": {
@@ -263,7 +260,7 @@
     "dare": "The real reason is that “later” always wins.",
     "what_we_sell": "We sell the moment “someday” stops being an option.",
     "who_its_for": "It's for anyone who has always wanted to go and always found a reason not to. The dare works on anyone.",
-    "how_it_works": "Tell us how you travel, set a budget and your dates, and we build the trip around you: flights, hotel, things to do, one all-in price. Or let the globe pick.",
+    "how_it_works": "Tell us how you travel, set a budget and your dates, and we build the trip around you: flights, hotel, things to do, one all-in price.",
     "support": "Questions? Write to <email>support@spintrip.fly</email>."
   },
   "PriceBlock": {
@@ -708,31 +705,5 @@
     "raise_line": "Raise the budget or widen your dates.",
     "slider_label": "New budget",
     "cta": "Try it"
-  },
-  "SpinPage": {
-    "meta_title": "Spin the globe",
-    "meta_description": "No plan at all? Hold the sticker. The globe picks a place. You pick the dates.",
-    "title": "Spin the globe",
-    "intro": "Hold the sticker. The globe picks a place. You pick the dates."
-  },
-  "SpinGame": {
-    "spin_plain": "Spin",
-    "spinning": "Spinning…",
-    "result": "{city}. {tail}",
-    "make_it_mine": "Make it mine",
-    "again": "Spin again",
-    "tail_pack_light": "Pack light.",
-    "tail_good_shoes": "Bring good shoes.",
-    "tail_clear_calendar": "Clear your calendar.",
-    "tail_dont_overthink": "Don't overthink it.",
-    "tail_tell_your_boss": "Tell your boss.",
-    "tail_go": "Go."
-  },
-  "HoldToSpin": {
-    "label": "Spin: press and hold for one and a half seconds",
-    "sticker": "Spin",
-    "idle": "Hold 1.5 seconds. Or tap Spin.",
-    "holding": "Keep holding.",
-    "let_go": "That was {seconds} seconds. It takes 1.5."
   }
 }
