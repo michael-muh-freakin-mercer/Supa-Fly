@@ -15,6 +15,7 @@ const sandboxTests = [
         'tests/sandbox/NuiteeBooking.test.ts',
         'tests/sandbox/TripBooking.test.ts',
         'tests/sandbox/SitePaymentBooking.test.ts',
+        'tests/sandbox/SiteFlightFailure.test.ts',
       ]
     : []),
 ];
