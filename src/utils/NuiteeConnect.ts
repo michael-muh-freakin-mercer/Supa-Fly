@@ -373,6 +373,8 @@ export const flightVerifySchema = z
 export const toVerifiedFlight = (offerId: string, journey: z.output<typeof flightVerifySchema>) =>
   toFlightOffers({ segments: journey.segments, offers: [{ ...journey, offerId }] }).at(0);
 
+const airlineLocatorSchema = z.object({ airlineCode: z.string(), airlinePnr: z.string() });
+
 export const flightPrebookSchema = z
   .object({
     data: oneOrFirst(
@@ -381,10 +383,30 @@ export const flightPrebookSchema = z
         price: z.number(),
         currency: z.string(),
         paymentTypes: z.array(z.string()).optional(),
+        // Only with `usePaymentSdk: true`: the Payment SDK's transaction and its secret.
+        transactionId: z.string().nullish(),
+        secretKey: z.string().nullish(),
+        sessionId: z.string().nullish(),
+        booking: z.object({ airlineLocators: z.array(airlineLocatorSchema).nullish() }).nullish(),
+        servicesAttachable: z.object({ expiresAt: z.string().nullish() }).nullish(),
       }),
     ),
   })
-  .transform((body) => body.data);
+  .transform((body) => ({
+    prebookId: body.data.prebookId,
+    price: body.data.price,
+    currency: body.data.currency,
+    paymentTypes: body.data.paymentTypes,
+    transactionId: body.data.transactionId ?? undefined,
+    secretKey: body.data.secretKey ?? undefined,
+    sessionId: body.data.sessionId ?? undefined,
+    airlinePnrs:
+      body.data.booking?.airlineLocators?.map((pnr) => ({
+        airlineCode: pnr.airlineCode,
+        pnr: pnr.airlinePnr,
+      })) ?? [],
+    holdExpiresAt: body.data.servicesAttachable?.expiresAt ?? undefined,
+  }));
 
 export const flightBookingSchema = z
   .object({
@@ -416,6 +438,49 @@ export const flightBookingSchema = z
         (pnr) => `${pnr.airlineCode} ${pnr.airlinePnr}`,
       ) ?? [],
   }));
+
+/**
+ * The flight bookings found by airline PNR and last name. Nuitee answers 404 (`47002`) when there are none.
+ */
+export const flightBookingLookupSchema = z
+  .object({
+    data: z
+      .array(
+        z.object({
+          bookings: z
+            .array(
+              z.object({
+                bookingId: z.string(),
+                status: z.string(),
+                airlineLocators: z.array(airlineLocatorSchema).nullish(),
+              }),
+            )
+            .nullish(),
+        }),
+      )
+      .nullish(),
+  })
+  .transform((body) =>
+    (body.data ?? []).flatMap((item) =>
+      (item.bookings ?? []).map((booking) => ({
+        bookingId: booking.bookingId,
+        status: booking.status,
+        airlinePnrs: (booking.airlineLocators ?? []).map(
+          (pnr) => `${pnr.airlineCode} ${pnr.airlinePnr}`,
+        ),
+      })),
+    ),
+  );
+
+/**
+ * Nuitee Connect error code for a flight booking lookup that found nothing.
+ */
+export const BOOKING_NOT_FOUND = 47_002;
+
+/**
+ * Nuitee Connect error code for a booking sent before its Payment SDK payment went through.
+ */
+export const PAYMENT_NOT_COMPLETED = 2014;
 
 const displayAmountSchema = z.object({
   display: z.object({ amount: z.number(), currency: z.string().optional() }),
@@ -520,6 +585,12 @@ const hotelCardSchema = z.object({
   review_count: z.number().nullish(),
   city_name: z.string().nullish(),
   main_photo: z.string().nullish(),
+  address: z.string().nullish(),
+  latitude: z.number().nullish(),
+  longitude: z.number().nullish(),
+  // Sent with `aiSearch` only.
+  tags: z.array(z.string()).nullish(),
+  story: z.string().nullish(),
 });
 
 const hotelSearchSchema = z.object({
@@ -563,6 +634,11 @@ export type HotelOffer = {
   reviewCount: number | undefined;
   city: string | undefined;
   photo: string | undefined;
+  address: string | undefined;
+  latitude: number | undefined;
+  longitude: number | undefined;
+  tags: string[];
+  story: string | undefined;
   total: number;
   currency: string;
   suggestedSellingPrice: number | undefined;
@@ -570,6 +646,7 @@ export type HotelOffer = {
   payAtHotel: PayAtHotelFee[];
   refundable: boolean;
   cancelBy: string | undefined;
+  cancelTimes: string[];
   roomName: string | undefined;
   board: string | undefined;
 };
@@ -590,6 +667,18 @@ const roomTypeTotal = (roomType: RoomType) => {
 };
 
 /**
+ * Lists every cancel deadline of a room type's rates, in GMT as Nuitee sends them.
+ * @param rates - The rates, one per room.
+ * @returns The deadlines, `YYYY-MM-DD HH:mm:ss`.
+ */
+const cancelTimesOf = (rates: RoomType['rates']) =>
+  rates.flatMap((rate) =>
+    (rate.cancellationPolicies?.cancelPolicyInfos ?? []).flatMap((info) =>
+      info.cancelTime ? [info.cancelTime] : [],
+    ),
+  );
+
+/**
  * Sums up the terms of a room type's rates.
  * @param rates - The rates, one per room.
  * @returns The commission, whether taxes are included and whether every rate is refundable.
@@ -601,10 +690,11 @@ const rateTerms = (rates: RoomType['rates']) => ({
   ),
   payAtHotel: payAtHotelFees(rates),
   refundable: rates.every((rate) => rate.cancellationPolicies?.refundableTag === 'RFN'),
+  cancelTimes: cancelTimesOf(rates),
 });
 
 /**
- * Reads the hotel card fields, falling back to the hotel id when the card is missing.
+ * Reads the hotel card fields every search sends, falling back to the hotel id when the card is missing.
  * @param hotelId - The hotel.
  * @param card - The hotel card from the same response, if any.
  * @returns The name, stars, rating, review count, city and photo.
@@ -616,6 +706,19 @@ const cardFields = (hotelId: string, card: HotelCard | undefined) => ({
   reviewCount: card?.review_count ?? undefined,
   city: card?.city_name ?? undefined,
   photo: card?.main_photo ?? undefined,
+});
+
+/**
+ * Reads the hotel card fields an AI search adds.
+ * @param card - The hotel card from the same response, if any.
+ * @returns The address, the point, the tags and the story.
+ */
+const aiCardFields = (card: HotelCard | undefined) => ({
+  address: card?.address ?? undefined,
+  latitude: card?.latitude ?? undefined,
+  longitude: card?.longitude ?? undefined,
+  tags: card?.tags ?? [],
+  story: card?.story ?? undefined,
 });
 
 /**
@@ -637,6 +740,7 @@ const toHotelOffer = (hotel: HotelRates, card: HotelCard | undefined): HotelOffe
     hotelId: hotel.hotelId,
     offerId: roomType.offerId,
     ...cardFields(hotel.hotelId, card),
+    ...aiCardFields(card),
     total: total.amount,
     currency: total.currency,
     suggestedSellingPrice: roomType.suggestedSellingPrice?.amount,
@@ -700,13 +804,19 @@ export const hotelPrebookSchema = z
       cancellationChanged: z.boolean().nullish(),
       boardChanged: z.boolean().nullish(),
       roomTypes: z.array(z.object({ rates: z.array(hotelRateSchema) })).optional(),
+      // Only with `usePaymentSdk: true`: the Payment SDK's transaction and its secret.
+      transactionId: z.string().nullish(),
+      secretKey: z.string().nullish(),
     }),
   })
   .transform((body) => {
-    const rate = body.data.roomTypes?.[0]?.rates[0];
+    const rates = body.data.roomTypes?.[0]?.rates ?? [];
+    const [rate] = rates;
 
     return {
       prebookId: body.data.prebookId,
+      transactionId: body.data.transactionId ?? undefined,
+      secretKey: body.data.secretKey ?? undefined,
       hotelId: body.data.hotelId,
       checkin: body.data.checkin,
       checkout: body.data.checkout,
@@ -715,9 +825,10 @@ export const hotelPrebookSchema = z
       commission: body.data.commission,
       roomName: rate?.name,
       board: rate?.boardName,
-      payAtHotel: payAtHotelFees(body.data.roomTypes?.[0]?.rates ?? []),
+      payAtHotel: payAtHotelFees(rates),
       refundable: rate?.cancellationPolicies?.refundableTag === 'RFN',
       cancelBy: rate?.cancellationPolicies?.cancelPolicyInfos?.[0]?.cancelTime,
+      cancelTimes: cancelTimesOf(rates),
       priceChangePercent: body.data.priceDifferencePercent ?? 0,
       termsChanged: Boolean(body.data.cancellationChanged) || Boolean(body.data.boardChanged),
     };
@@ -740,6 +851,15 @@ export const hotelDetailsSchema = z
       checkinCheckoutTimes: z
         .object({ checkin_start: z.string().optional(), checkout: z.string().optional() })
         .optional(),
+      // HTML, from the hotel: clean it before rendering.
+      hotelDescription: z.string().nullish(),
+      hotelImportantInformation: z.string().nullish(),
+      main_photo: z.string().nullish(),
+      hotelImages: z
+        .array(z.object({ url: z.string(), defaultImage: z.boolean().nullish() }))
+        .nullish(),
+      hotelFacilities: z.array(z.string()).nullish(),
+      location: z.object({ latitude: z.number(), longitude: z.number() }).nullish(),
     }),
   })
   .transform((body) => ({
@@ -748,7 +868,36 @@ export const hotelDetailsSchema = z
     stars: body.data.starRating,
     checkinFrom: nonEmpty(body.data.checkinCheckoutTimes?.checkin_start),
     checkoutBy: nonEmpty(body.data.checkinCheckoutTimes?.checkout),
+    descriptionHtml: body.data.hotelDescription ?? undefined,
+    importantInformationHtml: body.data.hotelImportantInformation ?? undefined,
+    photo: body.data.main_photo ?? body.data.hotelImages?.find((image) => image.defaultImage)?.url,
+    photos: (body.data.hotelImages ?? []).map((image) => image.url),
+    facilities: body.data.hotelFacilities ?? [],
+    location: body.data.location ?? undefined,
   }));
+
+/**
+ * The places Nuitee finds for a free-text search, for autocomplete.
+ */
+export const placesSchema = z
+  .object({
+    data: z
+      .array(
+        z.object({
+          placeId: z.string(),
+          displayName: z.string(),
+          formattedAddress: z.string().nullish(),
+        }),
+      )
+      .nullish(),
+  })
+  .transform((body) =>
+    (body.data ?? []).map((place) => ({
+      placeId: place.placeId,
+      name: place.displayName,
+      address: place.formattedAddress ?? undefined,
+    })),
+  );
 
 const hotelBookingFields = z.object({
   bookingId: z.string(),

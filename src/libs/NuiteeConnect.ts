@@ -1,6 +1,8 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 import type * as z from 'zod';
 import {
+  BOOKING_NOT_FOUND,
+  flightBookingLookupSchema,
   flightBookingSchema,
   flightCancellationQuoteSchema,
   flightCancellationSchema,
@@ -16,6 +18,7 @@ import {
   parseFlightOffers,
   parseHotelOffers,
   pickNuiteeKey,
+  placesSchema,
   rateLimitDelayMs,
   readNuiteeError,
   toVerifiedFlight,
@@ -33,11 +36,52 @@ const BOOKING_TIMEOUT_MS = 90_000;
 // A 429 means Nuitee refused the request without acting on it, so retrying is safe, even for a booking.
 const RATE_LIMIT_RETRIES = 3;
 
-// SpinTrip stays merchant of record: Nuitee charges the card saved on the account, and SpinTrip charges travelers
-// through its own Stripe (SpinTrip docs/DECISIONS.md, D-001).
-const PAYMENT = { method: 'ACC_CREDIT_CARD' };
+// The admin's bookings charge the card saved on the Nuitee account (SpinTrip docs/DECISIONS.md, D-001). The public
+// site's travelers pay each leg through Nuitee's Payment SDK, and the booking then names that payment's transaction
+// (D-007).
+const ACCOUNT_CARD = { method: 'ACC_CREDIT_CARD' };
+
+/**
+ * The payment a booking is made with: the account card, or a Payment SDK transaction the traveler already paid.
+ * @param transactionId - The SDK transaction, when there is one.
+ * @returns The `payment` field of a booking body.
+ */
+const paymentFor = (transactionId: string | undefined) =>
+  transactionId ? { method: 'TRANSACTION_ID', transactionId } : ACCOUNT_CARD;
 
 type Traveler = { firstName: string; lastName: string; email: string };
+
+/**
+ * Where a hotel search looks: near an airport, near a point, the hotels an AI search picks near a point, or named
+ * hotels.
+ */
+type HotelSearchArea =
+  | { iataCode: string }
+  | { latitude: number; longitude: number; radiusMeters: number }
+  | { aiSearch: string; latitude: number; longitude: number; radiusMeters: number }
+  | { hotelIds: string[] };
+
+/**
+ * Turns a search area into the fields of a hotel rates body.
+ * @param where - The area.
+ * @returns The body fields.
+ */
+const hotelSearchFields = (where: HotelSearchArea) => {
+  if ('iataCode' in where) {
+    return { iataCode: where.iataCode };
+  }
+
+  if ('hotelIds' in where) {
+    return { hotelIds: where.hotelIds };
+  }
+
+  return {
+    ...('aiSearch' in where ? { aiSearch: where.aiSearch } : {}),
+    latitude: where.latitude,
+    longitude: where.longitude,
+    radius: where.radiusMeters,
+  };
+};
 
 /**
  * Validates a response against what the hub relies on.
@@ -174,7 +218,8 @@ const createNuiteeClient = (config: { state: 'live' | 'sandbox'; apiKey: string 
 
     /**
      * Searches round-trip or one-way economy fares.
-     * @param input - Airports (IATA), dates (YYYY-MM-DD), adults and the margin added to every fare, in percent.
+     * @param input - Airports (IATA), dates (YYYY-MM-DD), adults, filters, the margin added to every fare in percent,
+     *   and a session id that groups one journey's calls at Nuitee.
      * @returns The offers, cheapest first.
      */
     searchFlights: async (input: {
@@ -185,7 +230,9 @@ const createNuiteeClient = (config: { state: 'live' | 'sandbox'; apiKey: string 
       adults: number;
       currency?: string;
       maxStops?: number;
+      excludeOvernight?: boolean;
       marginPercent?: number;
+      sessionId?: string;
     }) => {
       const { body } = await call({
         method: 'POST',
@@ -220,7 +267,9 @@ const createNuiteeClient = (config: { state: 'live' | 'sandbox'; apiKey: string 
           filters: {
             showCheapestOfferOnly: true,
             ...(input.maxStops === undefined ? {} : { maxStops: input.maxStops }),
+            ...(input.excludeOvernight ? { excludeOvernight: true } : {}),
           },
+          ...(input.sessionId ? { sessionId: input.sessionId } : {}),
         },
       });
 
@@ -259,8 +308,10 @@ const createNuiteeClient = (config: { state: 'live' | 'sandbox'; apiKey: string 
     /**
      * Holds an offer for the passengers. Costs nothing; nothing is ticketed until the booking.
      * Nuitee rejects placeholder names such as "Test".
-     * @param input - The offer, the contact and one entry per passenger (adults only for now).
-     * @returns The prebook, with its price and the payment types it accepts.
+     * @param input - The offer, the contact, one entry per passenger (adults only for now), whether the traveler pays
+     *   through the Payment SDK, and the journey's session id.
+     * @returns The prebook, with its price, the payment types it accepts, the airline PNR and, with the SDK, the
+     *   transaction and its secret. Save those at once: Nuitee can't return them later.
      */
     prebookFlight: async (input: {
       offerId: string;
@@ -272,6 +323,8 @@ const createNuiteeClient = (config: { state: 'live' | 'sandbox'; apiKey: string 
         gender: 'F' | 'M';
         nationality: string;
       }[];
+      usePaymentSdk?: boolean;
+      sessionId?: string;
     }) => {
       const { body } = await call({
         method: 'POST',
@@ -280,10 +333,12 @@ const createNuiteeClient = (config: { state: 'live' | 'sandbox'; apiKey: string 
         timeoutMs: BOOKING_TIMEOUT_MS,
         body: {
           offerId: input.offerId,
-          usePaymentSdk: false,
+          usePaymentSdk: input.usePaymentSdk ?? false,
           travelPurpose: 'LEISURE',
           contact: input.contact,
+          // Passenger type 0 is an adult; 1 is a child (SpinTrip docs/DECISIONS.md, D-009).
           passengers: input.passengers.map((passenger) => ({ passengerType: 0, ...passenger })),
+          ...(input.sessionId ? { sessionId: input.sessionId } : {}),
         },
       });
 
@@ -291,18 +346,26 @@ const createNuiteeClient = (config: { state: 'live' | 'sandbox'; apiKey: string 
     },
 
     /**
-     * Books and tickets a prebooked flight on the account card. Never call it twice for one prebook: on a timeout,
-     * look the booking up before doing anything else.
+     * Books and tickets a prebooked flight, on the account card or on the traveler's Payment SDK transaction. Never
+     * call it twice for one prebook: on a timeout, look the booking up by PNR before doing anything else.
      * @param prebookId - The prebook to book.
+     * @param options - The SDK transaction the traveler paid, if any, and the journey's session id.
      * @returns The booking, with the airline record locators.
      */
-    bookFlight: async (prebookId: string) => {
+    bookFlight: async (
+      prebookId: string,
+      options?: { transactionId?: string; sessionId?: string },
+    ) => {
       const { body } = await call({
         method: 'POST',
         host: API_HOST,
         path: '/flights/bookings',
         timeoutMs: BOOKING_TIMEOUT_MS,
-        body: { prebookId, payment: PAYMENT },
+        body: {
+          prebookId,
+          payment: paymentFor(options?.transactionId),
+          ...(options?.sessionId ? { sessionId: options.sessionId } : {}),
+        },
       });
 
       return parseResponse(flightBookingSchema, { body, endpoint: 'POST /flights/bookings' });
@@ -323,6 +386,36 @@ const createNuiteeClient = (config: { state: 'live' | 'sandbox'; apiKey: string 
       });
 
       return parseResponse(flightBookingSchema, { body, endpoint: `GET ${path}` });
+    },
+
+    /**
+     * Finds the flight bookings made under one airline PNR. The PNR comes with the prebook, so a booking whose call
+     * timed out can be found before anything else is tried.
+     * @param input - The airline PNR and a passenger's last name.
+     * @returns The bookings; none when Nuitee has no booking under that PNR.
+     */
+    findFlightBookings: async (input: { airlinePnr: string; lastName: string }) => {
+      const path = `/flights/bookings?airlinePnr=${encodeURIComponent(input.airlinePnr)}&lastName=${encodeURIComponent(input.lastName)}`;
+
+      try {
+        const { body } = await call({
+          method: 'GET',
+          host: API_HOST,
+          path,
+          timeoutMs: SEARCH_TIMEOUT_MS,
+        });
+
+        return parseResponse(flightBookingLookupSchema, {
+          body,
+          endpoint: 'GET /flights/bookings',
+        });
+      } catch (error) {
+        if (error instanceof NuiteeError && error.code === BOOKING_NOT_FOUND) {
+          return [];
+        }
+
+        throw error;
+      }
     },
 
     /**
@@ -365,11 +458,12 @@ const createNuiteeClient = (config: { state: 'live' | 'sandbox'; apiKey: string 
     /**
      * Searches hotels with live rates, one offer per hotel. Search with the margin you will sell at: rates searched
      * below it refuse to prebook.
-     * @param input - Where (an airport code or a point and radius), dates, adults and the margin in percent.
+     * @param input - Where (an airport, a point and radius, an AI search near a point, or named hotels), dates, adults
+     *   and the margin in percent.
      * @returns The offers, cheapest first. A search with no rooms returns none instead of failing.
      */
     searchHotels: async (input: {
-      where: { iataCode: string } | { latitude: number; longitude: number; radiusMeters: number };
+      where: HotelSearchArea;
       checkin: string;
       checkout: string;
       adults: number;
@@ -378,14 +472,7 @@ const createNuiteeClient = (config: { state: 'live' | 'sandbox'; apiKey: string 
       marginPercent: number;
       refundableOnly?: boolean;
     }) => {
-      const where =
-        'iataCode' in input.where
-          ? { iataCode: input.where.iataCode }
-          : {
-              latitude: input.where.latitude,
-              longitude: input.where.longitude,
-              radius: input.where.radiusMeters,
-            };
+      const where = hotelSearchFields(input.where);
 
       try {
         const { body } = await call({
@@ -423,22 +510,41 @@ const createNuiteeClient = (config: { state: 'live' | 'sandbox'; apiKey: string 
     /**
      * Holds a hotel offer. Costs nothing, and often fails when the room sold out: try the next hotel.
      * @param offerId - The offer from the search.
-     * @returns The prebook, with its price and cancellation terms.
+     * @param options - Whether the traveler pays through the Payment SDK.
+     * @returns The prebook, with its price and cancellation terms and, with the SDK, the transaction and its secret.
+     *   Save those at once: Nuitee can't return them later.
      */
-    prebookHotel: async (offerId: string) => {
+    prebookHotel: async (offerId: string, options?: { usePaymentSdk?: boolean }) => {
       const { body } = await call({
         method: 'POST',
         host: BOOK_HOST,
         path: '/rates/prebook',
         timeoutMs: BOOKING_TIMEOUT_MS,
-        body: { offerId, usePaymentSdk: false },
+        body: { offerId, usePaymentSdk: options?.usePaymentSdk ?? false },
       });
 
       return parseResponse(hotelPrebookSchema, { body, endpoint: 'POST /rates/prebook' });
     },
 
     /**
-     * Reads a hotel's name, address and check-in times.
+     * Finds places by name, for autocomplete.
+     * @param textQuery - What the traveler typed.
+     * @returns The places, with the ids hotel searches take.
+     */
+    searchPlaces: async (textQuery: string) => {
+      const { body } = await call({
+        method: 'GET',
+        host: API_HOST,
+        path: `/data/places?textQuery=${encodeURIComponent(textQuery)}`,
+        timeoutMs: SEARCH_TIMEOUT_MS,
+      });
+
+      return parseResponse(placesSchema, { body, endpoint: 'GET /data/places' });
+    },
+
+    /**
+     * Reads a hotel's details: name, address, check-in times, photos, facilities, and its description and important
+     * information as HTML.
      * @param hotelId - The hotel, as the prebook names it.
      * @returns The hotel.
      */
@@ -455,9 +561,9 @@ const createNuiteeClient = (config: { state: 'live' | 'sandbox'; apiKey: string 
     },
 
     /**
-     * Books a prebooked hotel on the account card. `clientReference` is the hub's own id for the booking: on a
-     * timeout, find the booking by it before trying again.
-     * @param input - The prebook, the reference, the holder and one guest per room.
+     * Books a prebooked hotel, on the account card or on the traveler's Payment SDK transaction. `clientReference` is
+     * the hub's own id for the booking: on a timeout, find the booking by it before trying again.
+     * @param input - The prebook, the reference, the holder, one guest per room and the SDK transaction, if any.
      * @returns The booking, with the hotel's confirmation code.
      */
     bookHotel: async (input: {
@@ -465,6 +571,7 @@ const createNuiteeClient = (config: { state: 'live' | 'sandbox'; apiKey: string 
       clientReference: string;
       holder: Traveler;
       guests: Traveler[];
+      transactionId?: string;
     }) => {
       const { body } = await call({
         method: 'POST',
@@ -476,7 +583,7 @@ const createNuiteeClient = (config: { state: 'live' | 'sandbox'; apiKey: string 
           clientReference: input.clientReference,
           holder: input.holder,
           guests: input.guests.map((guest, index) => ({ occupancyNumber: index + 1, ...guest })),
-          payment: PAYMENT,
+          payment: paymentFor(input.transactionId),
         },
       });
 
