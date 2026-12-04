@@ -2,7 +2,7 @@
 
 Editors' picks are trips we'd take ourselves. Each one lives in `src/data/EditorsPicks.ts`, in the `EDITORS_PICKS` list. The site checks every pick against `editorsPickSchema` (`src/validations/EditorsPickValidation.ts`), so a pick with a missing or wrong field stops the build.
 
-The list ships empty. The picks page says so in our voice until the first pick goes in.
+Picks can be abroad. Set `country`, and the pick page tells travelers to bring a passport. A pick prices one hotel, so a trip across two towns prices the hotel in the town it flies into.
 
 ## How a pick is priced
 
@@ -25,8 +25,10 @@ Copy this into the `EDITORS_PICKS` list and replace every value.
   title: 'Asheville when the leaves turn',
   place: {
     city: 'Asheville',
-    // Two-letter state code.
-    state: 'NC',
+    // Shown after the city: the two-letter state code at home, the country's name abroad ('Thailand').
+    region: 'NC',
+    // Optional. ISO country code, 'US' when left out. Abroad, the page tells travelers to bring a passport.
+    country: 'US',
     // The airport the trip flies into (IATA).
     airport: 'AVL',
     lat: 35.6,
@@ -34,6 +36,8 @@ Copy this into the `EDITORS_PICKS` list and replace every value.
     // IANA time zone. Hotel cancellation deadlines show in it.
     timeZone: 'America/New_York',
   },
+  // Optional. The dates we'd go, such as a festival's. The form starts on them while they're ahead.
+  dates: { checkin: '2027-10-15', checkout: '2027-10-18' },
   // Nights: [shortest, ideal, longest]. The ideal sets the default dates.
   nights: [2, 3, 4],
   // Months it's at its best, 1 to 12.

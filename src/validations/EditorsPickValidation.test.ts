@@ -6,7 +6,7 @@ const pick = {
   title: 'Asheville when the leaves turn',
   place: {
     city: 'Asheville',
-    state: 'NC',
+    region: 'NC',
     airport: 'AVL',
     lat: 35.6,
     lon: -82.55,
@@ -33,6 +33,26 @@ describe('EditorsPickValidation', () => {
   describe('one pick', () => {
     it('accepts a filled-in pick', () => {
       expect(editorsPickSchema.safeParse(pick).success).toBeTruthy();
+    });
+
+    it('defaults the country to the US', () => {
+      expect(editorsPickSchema.parse(pick).place.country).toBe('US');
+    });
+
+    it('accepts a pick abroad with fixed dates', () => {
+      const abroad = {
+        ...pick,
+        place: { ...pick.place, region: 'Thailand', country: 'TH' },
+        dates: { checkin: '2027-04-12', checkout: '2027-04-16' },
+      };
+
+      expect(editorsPickSchema.safeParse(abroad).success).toBeTruthy();
+    });
+
+    it('rejects dates that end before they start', () => {
+      const dates = { checkin: '2027-04-16', checkout: '2027-04-12' };
+
+      expect(editorsPickSchema.safeParse({ ...pick, dates }).success).toBeFalsy();
     });
 
     it('accepts a pick without a hotel id', () => {

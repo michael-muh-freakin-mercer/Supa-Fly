@@ -24,7 +24,7 @@ export const PickCard = (props: { pick: EditorsPick }) => {
       </div>
       <div className="space-y-2 p-4">
         <p className="field-label text-dim">
-          {pick.place.city}, {pick.place.state}
+          {pick.place.city}, {pick.place.region}
         </p>
         <h3 className="font-display text-2xl leading-tight font-bold uppercase group-hover:text-spin">
           {pick.title}

@@ -77,7 +77,11 @@ export default async function PickPage(props: PickPageProps) {
 
   const found = query.build ? await getBuild(query.build) : undefined;
   const build = found?.kind === 'pick' && found.request.pick === slug ? found : undefined;
-  const checkin = addDays(new Date().toISOString().slice(0, 10), DEFAULT_LEAD_DAYS);
+  const earliest = addDays(new Date().toISOString().slice(0, 10), DEFAULT_LEAD_DAYS);
+  const dates =
+    pick.dates && pick.dates.checkin >= earliest
+      ? pick.dates
+      : { checkin: earliest, checkout: addDays(earliest, pick.nights[1]) };
 
   return (
     <div className="grid gap-10 lg:grid-cols-[1fr_28rem]">
@@ -95,7 +99,7 @@ export default async function PickPage(props: PickPageProps) {
         <p className="text-xs text-dim">{t('photo_credit', { credit: pick.photo.credit })}</p>
         <div>
           <p className="field-label text-spin">
-            {pick.place.city}, {pick.place.state}
+            {pick.place.city}, {pick.place.region}
           </p>
           <h1 className="mt-2 font-display text-5xl leading-none font-bold uppercase sm:text-6xl">
             {pick.title}
@@ -105,6 +109,7 @@ export default async function PickPage(props: PickPageProps) {
         <p className="font-data text-sm text-dim">
           {t('nights', { min: pick.nights[0], max: pick.nights[2] })}
         </p>
+        {pick.place.country !== 'US' && <p className="text-dim">{t('passport')}</p>}
         {pick.dayIdeas.length > 0 && (
           <section>
             <h2 className="field-label text-dim">{t('day_ideas')}</h2>
@@ -128,7 +133,7 @@ export default async function PickPage(props: PickPageProps) {
             airport={pick.place.airport}
             areaName={pick.hotel.area.name}
             airports={AIRPORTS}
-            defaults={{ checkin, checkout: addDays(checkin, pick.nights[1]) }}
+            defaults={dates}
             nights={pick.nights}
           />
         </div>

@@ -56,7 +56,7 @@ export const pricePick = async (options: {
     place: {
       id: pick.slug,
       city: pick.place.city,
-      region: pick.place.state,
+      region: pick.place.region,
       airport: pick.place.airport,
       lat: pick.place.lat,
       lon: pick.place.lon,

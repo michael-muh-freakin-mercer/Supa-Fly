@@ -14,13 +14,21 @@ export const editorsPickSchema = z
     title: z.string().min(1).max(80),
     place: z.object({
       city: z.string().min(1),
-      state: z.string().length(2),
+      // Shown after the city: the two-letter state at home, the country abroad.
+      region: z.string().min(2).max(40),
+      // ISO 3166 code. Abroad, the page tells travelers to bring a passport.
+      country: z
+        .string()
+        .regex(/^[A-Z]{2}$/u)
+        .default('US'),
       airport: z.string().regex(/^[A-Z]{3}$/u),
       lat: latitude,
       lon: longitude,
       // IANA, such as `America/Chicago`: hotel deadlines show in it.
       timeZone: z.string().min(3),
     }),
+    // The dates we'd go, such as a festival's. The pricing form starts on them while they're ahead.
+    dates: z.object({ checkin: z.iso.date(), checkout: z.iso.date() }).optional(),
     nights: z.tuple([z.int().min(1), z.int().min(1), z.int().max(14)]),
     bestMonths: z.array(z.int().min(1).max(12)).min(1),
     hotel: z.object({
@@ -37,6 +45,10 @@ export const editorsPickSchema = z
   .refine((pick) => pick.nights[0] <= pick.nights[1] && pick.nights[1] <= pick.nights[2], {
     message: 'nights must be [min, ideal, max]',
     path: ['nights'],
+  })
+  .refine((pick) => !pick.dates || pick.dates.checkout > pick.dates.checkin, {
+    message: 'dates must end after they start',
+    path: ['dates'],
   });
 
 export type EditorsPick = z.output<typeof editorsPickSchema>;

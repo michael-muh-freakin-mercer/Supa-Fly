@@ -4,7 +4,7 @@
     "title": "Vegas, minus the regret",
     "place": {
       "city": "Las Vegas",
-      "state": "NV",
+      "region": "NV",
       "airport": "LAS",
       "lat": 36.17,
       "lon": -115.14,
