@@ -841,6 +841,32 @@ export const hotelPrebookSchema = z
  */
 const nonEmpty = (value: string | undefined) => (value === '' ? undefined : value);
 
+// Captions that show the hotel itself. Nuitee's main photo is sometimes the gym, a plate of food or a bathroom.
+const SHOWS_THE_HOTEL = /building|exterior|facade|view|lobby|entrance|room|living/iu;
+const SHOWS_OUTSIDE = /building|exterior|facade|view/iu;
+const SHOWS_A_ROOM = /room/iu;
+
+/**
+ * Picks the photo that shows the hotel: Nuitee's main photo when its caption shows the hotel or is blank, else the
+ * first outside shot, else the first room, else the main photo anyway.
+ * @param input - The main photo and the hotel's photos with their captions.
+ * @returns The photo's URL, if the hotel has any.
+ */
+export const pickHotelPhoto = (input: {
+  mainPhoto: string | undefined;
+  images: { url: string; caption?: string | null; defaultImage?: boolean | null }[];
+}) => {
+  const main = input.mainPhoto ?? input.images.find((image) => image.defaultImage)?.url;
+  const mainCaption = input.images.find((image) => image.url === main)?.caption ?? '';
+  if (main && (mainCaption === '' || SHOWS_THE_HOTEL.test(mainCaption))) {
+    return main;
+  }
+  const captioned = (pattern: RegExp) =>
+    input.images.find((image) => pattern.test(image.caption ?? ''))?.url;
+
+  return captioned(SHOWS_OUTSIDE) ?? captioned(SHOWS_A_ROOM) ?? main;
+};
+
 export const hotelDetailsSchema = z
   .object({
     data: z.object({
@@ -856,7 +882,13 @@ export const hotelDetailsSchema = z
       hotelImportantInformation: z.string().nullish(),
       main_photo: z.string().nullish(),
       hotelImages: z
-        .array(z.object({ url: z.string(), defaultImage: z.boolean().nullish() }))
+        .array(
+          z.object({
+            url: z.string(),
+            caption: z.string().nullish(),
+            defaultImage: z.boolean().nullish(),
+          }),
+        )
         .nullish(),
       hotelFacilities: z.array(z.string()).nullish(),
       location: z.object({ latitude: z.number(), longitude: z.number() }).nullish(),
@@ -870,7 +902,10 @@ export const hotelDetailsSchema = z
     checkoutBy: nonEmpty(body.data.checkinCheckoutTimes?.checkout),
     descriptionHtml: body.data.hotelDescription ?? undefined,
     importantInformationHtml: body.data.hotelImportantInformation ?? undefined,
-    photo: body.data.main_photo ?? body.data.hotelImages?.find((image) => image.defaultImage)?.url,
+    photo: pickHotelPhoto({
+      mainPhoto: body.data.main_photo ?? undefined,
+      images: body.data.hotelImages ?? [],
+    }),
     photos: (body.data.hotelImages ?? []).map((image) => image.url),
     facilities: body.data.hotelFacilities ?? [],
     location: body.data.location ?? undefined,
