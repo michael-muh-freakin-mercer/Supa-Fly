@@ -5,7 +5,7 @@ import type { ChangeEventHandler } from 'react';
 import { usePathname, useRouter } from '@/libs/I18nNavigation';
 import { routing } from '@/libs/I18nRouting';
 
-export const LocaleSwitcher = () => {
+export const LocaleSwitcher = (props: { className?: string }) => {
   const t = useTranslations('LocaleSwitcher');
   const router = useRouter();
   const pathname = usePathname();
@@ -26,7 +26,10 @@ export const LocaleSwitcher = () => {
     <select
       defaultValue={locale}
       onChange={handleChange}
-      className="border border-gray-300 font-medium focus:outline-hidden focus-visible:ring-3"
+      className={
+        props.className ??
+        'border border-gray-300 font-medium focus:outline-hidden focus-visible:ring-3'
+      }
       aria-label={t('change_language')}
     >
       {routing.locales.map((elt) => (

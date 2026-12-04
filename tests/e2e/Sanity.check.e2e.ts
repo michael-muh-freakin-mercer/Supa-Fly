@@ -9,34 +9,36 @@ import { expect, test } from '@playwright/test';
 
 test.describe('Sanity', () => {
   test.describe('Static pages', () => {
-    test('should display the homepage', async ({ page }) => {
+    test('displays the home page with its trip builder', async ({ page }) => {
       await page.goto('/');
 
-      await expect(
-        page.getByRole('heading', {
-          name: 'Welcome to Supa Fly',
-        }),
-      ).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Someday is canceled.' })).toBeVisible();
+      await expect(page.getByRole('link', { name: 'Build my trip' })).toBeVisible();
     });
 
-    test('should navigate to the about page', async ({ page }) => {
+    test('navigates to the about page from the footer', async ({ page }) => {
       await page.goto('/');
 
       await page.getByRole('link', { name: 'About' }).click();
 
       await expect(page).toHaveURL(/about$/u);
-
-      await expect(page.getByText('Welcome to our About page', { exact: false })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'SpinTrip kills “someday.”' })).toBeVisible();
     });
 
-    test('should navigate to the portfolio page', async ({ page }) => {
-      await page.goto('/');
+    test('links the terms, privacy and support from every page', async ({ page }) => {
+      await page.goto('/about');
 
-      await page.getByRole('link', { name: 'Portfolio' }).click();
-
-      await expect(page).toHaveURL(/portfolio$/u);
-
-      await expect(page.locator('main').getByRole('link', { name: /^Portfolio/u })).toHaveCount(6);
+      await expect(page.getByRole('link', { name: 'Terms' })).toHaveAttribute(
+        'href',
+        'https://spintrip.fly/terms',
+      );
+      await expect(page.getByRole('link', { name: 'Privacy' })).toHaveAttribute(
+        'href',
+        'https://spintrip.fly/privacy',
+      );
+      await expect(
+        page.getByRole('contentinfo').getByRole('link', { name: 'support@spintrip.fly' }),
+      ).toBeVisible();
     });
   });
 });

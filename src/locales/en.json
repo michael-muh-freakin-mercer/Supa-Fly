@@ -1,51 +1,8 @@
 {
-  "RootLayout": {
-    "home_link": "Home",
-    "about_link": "About",
-    "counter_link": "Counter",
-    "portfolio_link": "Portfolio",
-    "sign_in_link": "Sign in"
-  },
   "BaseTemplate": {
     "description": "Build fast. Ship faster.",
     "footer_text": "© {year} {name}. All rights reserved.",
     "main_navigation_label": "Main navigation"
-  },
-  "Index": {
-    "meta_title": "Supa Fly",
-    "meta_description": "Supa Fly: build fast, ship faster.",
-    "hero_title": "Welcome to Supa Fly",
-    "hero_description": "This is your home page. Replace this text with what Supa Fly does."
-  },
-  "Counter": {
-    "meta_title": "Counter",
-    "meta_description": "An example of DB operation"
-  },
-  "CounterForm": {
-    "presentation": "The counter is stored in the database and incremented by the value you provide.",
-    "label_increment": "Increment by",
-    "button_increment": "Increment",
-    "error_increment_range": "Value must be between 1 and 3"
-  },
-  "CurrentCount": {
-    "count": "Count: {count}"
-  },
-  "About": {
-    "meta_title": "About",
-    "meta_description": "About page description",
-    "about_paragraph": "Welcome to our About page! We are a team of passionate individuals dedicated to creating amazing software."
-  },
-  "Portfolio": {
-    "meta_title": "Portfolio",
-    "meta_description": "Welcome to my portfolio page!",
-    "presentation": "Welcome to my portfolio page! Here you will find a carefully curated collection of my work and accomplishments. Through this portfolio, I'm to showcase my expertise, creativity, and the value I can bring to your projects.",
-    "portfolio_name": "Portfolio {name}"
-  },
-  "PortfolioSlug": {
-    "meta_title": "Portfolio {slug}",
-    "meta_description": "Portfolio {slug} description",
-    "header": "Portfolio {slug}",
-    "content": "Created a set of promotional materials and branding elements for a corporate event. Crafted a visually unified theme, encompassing a logo, posters, banners, and digital assets. Integrated the client's brand identity while infusing it with a contemporary and innovative approach."
   },
   "SignIn": {
     "meta_title": "Sign in",
@@ -261,5 +218,45 @@
     "fee_unpriced": "+ {description}, paid at the hotel",
     "fee_default": "taxes and fees",
     "guest_total": "The guest pays {amount} in all"
+  },
+  "SiteTemplate": {
+    "skip_link": "Skip to content",
+    "wordmark": "SpinTrip",
+    "nav_label": "Main navigation",
+    "nav_build": "Build a trip",
+    "nav_picks": "Editors' picks",
+    "nav_spin": "Spin",
+    "nav_trips": "Your trips",
+    "about_link": "About",
+    "terms_link": "Terms",
+    "privacy_link": "Privacy",
+    "footer_text": "© {year} SpinTrip"
+  },
+  "IndexPage": {
+    "meta_title": "SpinTrip: trips built around you",
+    "meta_description": "Answer a few questions. We build up to three trips under your budget, flights, hotel and things to do, priced all-in. Pick one and go.",
+    "hero_kicker": "Trips built for you",
+    "hero_title": "Someday is canceled.",
+    "hero_body": "Tell us how you travel. Give us a budget and your dates. We build up to three trips that fit: flights, hotel, things to do. You pick one. You go.",
+    "hero_cta": "Build my trip",
+    "hero_scrawl": "you won't.",
+    "hero_promise": "Four minutes of questions. Every price is all-in, under your budget, inside your dates.",
+    "picks_title": "Editors' picks",
+    "picks_body": "Trips we'd take ourselves. Pick your dates and we'll price them for real.",
+    "picks_cta": "See the picks",
+    "spin_title": "Spin the globe",
+    "spin_body": "No plan at all? Hold the button. The globe picks a place and doesn't explain itself.",
+    "spin_cta": "Spin it"
+  },
+  "AboutPage": {
+    "meta_title": "About SpinTrip",
+    "meta_description": "SpinTrip kills someday.",
+    "title": "SpinTrip kills “someday.”",
+    "reasons": "Everyone has a pile of reasons not to travel. Money's tight, work's busy, life keeps happening. None of them is the real reason.",
+    "dare": "The real reason is that “later” always wins.",
+    "what_we_sell": "We sell the moment “someday” stops being an option.",
+    "who_its_for": "It's for anyone who has always wanted to go and always found a reason not to. The dare works on anyone.",
+    "how_it_works": "Tell us how you travel, set a budget and your dates, and we build the trip around you: flights, hotel, things to do, one all-in price. Or let the globe pick.",
+    "support": "Questions? Write to <email>support@spintrip.fly</email>."
   }
 }
