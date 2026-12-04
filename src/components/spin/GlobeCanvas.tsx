@@ -374,10 +374,26 @@ const Scene = (props: { spin: GlobeSpin }) => {
   );
 };
 
+// Whether this browser can draw WebGL, checked once. Without it the spin still works; there's just no globe.
+const webGl: { supported?: boolean } = {};
+
+const canDrawWebGl = () => {
+  if (webGl.supported === undefined) {
+    const canvas = document.createElement('canvas');
+    webGl.supported = Boolean(canvas.getContext('webgl2') ?? canvas.getContext('webgl'));
+  }
+
+  return webGl.supported;
+};
+
 // SpinTrip's Earth (from its `src/globe/GlobeCanvas.tsx`), drawn with three.js. Loaded lazily, in the browser only, so
 // three.js stays out of the first paint. It only draws while on screen. Decorative: the result line says where it landed.
 export const GlobeCanvas = (props: { spin: GlobeSpin }) => {
   const [onScreen, setOnScreen] = useState(false);
+
+  if (!canDrawWebGl()) {
+    return null;
+  }
 
   return (
     <div
