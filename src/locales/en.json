@@ -611,8 +611,6 @@
     "start_cta": "Let's go",
     "resume_cta": "Keep going ({answered} of {total})",
     "profile_cta": "See your answers",
-    "done_title": "You're all set.",
-    "done_body": "Your profile's done. Dates and budget come next.",
     "privacy_line": "No account. Your answers live with this browser, and you can delete them any time."
   },
   "ProfilePage": {
@@ -625,5 +623,91 @@
     "delete_title": "Delete my profile",
     "delete_body": "Deletes every answer. Trips you booked stay booked.",
     "delete_cta": "Delete my profile"
+  },
+  "TripRequestPage": {
+    "meta_title": "Your dates and budget",
+    "kicker": "Trips built for you",
+    "title": "Where from, when, how much?",
+    "intro": "Your dates, your airport, your all-in budget. We'll find up to three trips that fit and price them live.",
+    "pinned": "Pinned: {city}",
+    "profile_line": "Built from your answers. <link>Change them</link> any time."
+  },
+  "TripRequestForm": {
+    "checkin": "Leave on",
+    "checkout": "Come back on",
+    "nights": "{count, plural, one {# night} other {# nights}}",
+    "origin": "Flying from",
+    "choose": "Choose an airport",
+    "budget": "All-in budget",
+    "budget_hint": "Flights, hotel, taxes and fees, {count, plural, one {for you} other {for both of you}}.",
+    "occasion": "What's the occasion?",
+    "occasion_none": "No reason. Just going.",
+    "occasion_birthday": "A birthday",
+    "occasion_anniversary": "An anniversary",
+    "occasion_honeymoon": "A honeymoon",
+    "occasion_celebration": "Something to celebrate",
+    "submit": "Build my trips",
+    "submit_pending": "Building…",
+    "error_required": "We need this one.",
+    "error_invalid_date": "That date doesn't look right.",
+    "error_dates_order": "Come back after you leave. That's how trips work.",
+    "error_past_date": "Pick a day from tomorrow on.",
+    "error_too_far": "That's past what airlines sell. Pick something within 11 months.",
+    "error_too_long": "Two weeks, tops. For now.",
+    "error_whole_dollars": "Whole dollars, please.",
+    "error_budget_low": "We can't build a trip under {min}. Not a good one.",
+    "error_budget_high": "Over {max}? Call us. Seriously.",
+    "error_origin": "Pick the airport you're flying from.",
+    "error_form_blocked": "That's a lot of tries from here. Give it ten minutes.",
+    "error_form_unavailable": "That one's on us. Try again in a sec.",
+    "error_form_profile": "We need your answers first. Twelve quick questions.",
+    "error_form_network": "Couldn't reach us. Check your connection and send it again."
+  },
+  "BuildPage": {
+    "meta_title": "Your trips",
+    "running_title": "Building your trips",
+    "running_body": "Live prices from real airlines and hotels. Under a minute.",
+    "done_title": "{count, plural, one {One trip fits.} other {# trips fit. Pick one.}}",
+    "none_title": "Nothing fits. Yet.",
+    "failed_title": "That one's on us.",
+    "failed_body": "The build fell over on our end. Try again in a sec.",
+    "failed_cta": "Try again"
+  },
+  "BuildBoard": {
+    "caption": "Building your trips",
+    "label_now": "Now",
+    "status_pricing": "Pricing",
+    "status_priced": "Priced",
+    "line_answers": "Reading your answers",
+    "line_catalog": "Checking 32 places against them",
+    "line_airlines": "Asking the airlines",
+    "line_hotels": "Asking the hotels",
+    "line_math": "Doing the math, all-in",
+    "line_drop": "Dropping anything that doesn't fit"
+  },
+  "BuiltTripCard": {
+    "photo_credit": "Photo: {credit}",
+    "dates": "{checkin} → {checkout} · {nights, plural, one {# night} other {# nights}}",
+    "flight": "Flight",
+    "hotel": "Hotel",
+    "flight_line": "{carrier} · {stops, plural, =0 {nonstop} one {# stop} other {# stops}}",
+    "hotel_line": "{name} · {stars}-star",
+    "cta": "See this trip"
+  },
+  "WhyLine": {
+    "must_haves": "You said {tags} {count, plural, one {was a must-have} other {were must-haves}}. {city} has {count, plural, one {it} =2 {both} other {all three}}.",
+    "interests": "You're into {tags}. {city} has {count, plural, one {it} =2 {both} other {all three}}.",
+    "fallback": "{city} fits your dates, your budget and how long you'll fly.",
+    "best_month": "And {month} is its best month.",
+    "pinned": "You spun it, too."
+  },
+  "NothingFits": {
+    "budget_closest": "The cheapest trip that fits your answers came to {closest}. Your budget is {budget}.",
+    "budget": "Every place that fits your answers costs more than that, even before live prices.",
+    "dates": "Nothing that fits your answers flies or has a room on those dates.",
+    "nothing": "Nothing on our list fits those answers and dates.",
+    "raise_line": "Raise the budget or widen your dates.",
+    "slider_label": "New budget",
+    "cta": "Try it"
   }
 }

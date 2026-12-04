@@ -1,3 +1,4 @@
+import type { InterestTag } from '@/validations/ProfileValidation';
 import type { FlightOffer, HotelOffer } from './NuiteeConnect';
 import type { AllInPrice } from './Pricing';
 
@@ -41,9 +42,9 @@ export type PackageHotel = Pick<
 /**
  * Why a built trip fits the traveler, quoting their answers (SpinTrip docs/DECISIONS.md, D-011).
  */
-type WhyItFits = {
-  mustHaves: string[];
-  interests: string[];
+export type WhyItFits = {
+  mustHaves: InterestTag[];
+  interests: InterestTag[];
   bestMonth: boolean;
   pinned: boolean;
 };
@@ -111,4 +112,8 @@ export type BuildProgress = {
 export type BuildResult = {
   packages: SitePackage[];
   nothingFits: 'budget' | 'dates' | 'nothing' | undefined;
+  // When nothing fit the budget: the cheapest trip priced live, in cents, for the sliding scale.
+  closestCents?: number;
+  // When every place was over the budget before live prices: a budget worth trying, in cents. Never shown as a price.
+  suggestedCents?: number;
 };

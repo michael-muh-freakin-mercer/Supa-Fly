@@ -4,6 +4,7 @@ import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { saveAnswerAction } from '@/actions/ProfileActions';
 import { QuestionBody } from '@/components/site/QuestionBody';
+import { findDestination } from '@/data/Destinations';
 import { Link, redirect } from '@/libs/I18nNavigation';
 import { readProfileId } from '@/libs/SiteCookies';
 import { getProfileAnswers } from '@/libs/TravelerProfile';
@@ -12,7 +13,7 @@ import { QUESTIONS } from '@/validations/ProfileValidation';
 
 type QuestionPageProps = {
   params: Promise<{ locale: string; question: string }>;
-  searchParams: Promise<{ error?: string; from?: string }>;
+  searchParams: Promise<{ error?: string; from?: string; place?: string }>;
 };
 
 export async function generateMetadata(props: QuestionPageProps): Promise<Metadata> {
@@ -43,7 +44,10 @@ export default async function QuestionPage(props: QuestionPageProps) {
   const index = QUESTIONS.indexOf(question);
   const previous = QUESTIONS[index - 1];
   const fromProfile = query.from === 'profile';
-  const backHref = previous ? `/start/${previous}` : '/start';
+  // A place pinned by a spin rides along through the questions to the trip request.
+  const pinned = query.place ? findDestination(query.place)?.id : undefined;
+  const pin = pinned ? `?place=${pinned}` : '';
+  const backHref = previous ? `/start/${previous}${pin}` : `/start${pin}`;
   const error =
     query.error === 'required' || query.error === 'too_many' || query.error === undefined
       ? query.error
@@ -78,6 +82,7 @@ export default async function QuestionPage(props: QuestionPageProps) {
       )}
       <form action={saveAnswerAction.bind(null, question)} aria-labelledby="question-title">
         {fromProfile && <input type="hidden" name="from" value="profile" />}
+        {pinned && <input type="hidden" name="place" value={pinned} />}
         <QuestionBody question={question} answers={answers} fromProfile={fromProfile} />
       </form>
       <Link

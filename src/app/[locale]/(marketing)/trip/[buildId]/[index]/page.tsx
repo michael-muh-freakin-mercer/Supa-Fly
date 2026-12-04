@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { PackageDetails } from '@/components/site/PackageDetails';
 import { TravelerForm } from '@/components/site/TravelerForm';
+import { WhyLine } from '@/components/site/WhyLine';
 import { getPackage } from '@/libs/SiteBooking';
 
 type PackagePageProps = {
@@ -34,6 +35,11 @@ export default async function PackagePage(props: PackagePageProps) {
         <h1 className="mt-2 font-display text-5xl leading-none font-bold uppercase sm:text-7xl">
           {pkg.place.city}
         </h1>
+        {pkg.why && (
+          <div className="mt-4 max-w-xl text-lg">
+            <WhyLine why={pkg.why} city={pkg.place.city} checkin={pkg.checkin} />
+          </div>
+        )}
         <div className="mt-8">
           <PackageDetails pkg={pkg} />
         </div>

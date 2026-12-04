@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { and, desc, eq, gt } from 'drizzle-orm';
 import { tripBuildSchema } from '@/models/Schema';
-import type { BuildResult, TripRequest } from '@/utils/SitePackage';
+import type { BuildProgress, BuildResult, TripRequest } from '@/utils/SitePackage';
 import { db } from './DB';
 
 // The same request within this long reuses the build instead of pricing again.
@@ -57,6 +57,15 @@ export const createBuild = async (options: {
 };
 
 /**
+ * Records which places a running build is pricing and which it has priced, for the waiting board.
+ * @param id - The build.
+ * @param progress - The places being priced and those done.
+ */
+export const updateBuildProgress = async (id: string, progress: BuildProgress) => {
+  await db.update(tripBuildSchema).set({ progress }).where(eq(tripBuildSchema.id, id));
+};
+
+/**
  * Finishes a build with what it found, or marks it failed.
  * @param id - The build.
  * @param result - The packages and why nothing fit, or null when the build failed.
@@ -67,6 +76,15 @@ export const finishBuild = async (id: string, result: BuildResult | null) => {
     .set(result ? { status: 'done', result } : { status: 'failed' })
     .where(eq(tripBuildSchema.id, id));
 };
+
+/**
+ * Measures how long ago a build started.
+ * @param build - The build.
+ * @param now - The time to measure to.
+ * @returns The age in milliseconds.
+ */
+export const buildAgeMs = (build: TripBuild, now = new Date()) =>
+  now.getTime() - build.createdAt.getTime();
 
 /**
  * Reads a build.

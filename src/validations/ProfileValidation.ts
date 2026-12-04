@@ -144,6 +144,46 @@ const profileAnswersSchema = z.object({
 
 export type ProfileAnswers = z.output<typeof profileAnswersSchema>;
 
+/**
+ * Every answer of a finished questionnaire, without when each was given.
+ */
+export type CompleteProfile = {
+  [K in keyof typeof profileValueSchemas]: z.output<(typeof profileValueSchemas)[K]>;
+};
+
+/**
+ * Reads a finished questionnaire's answers.
+ * @param answers - The saved answers.
+ * @returns Every answer's value, or undefined while a question is unanswered.
+ */
+export const completeProfile = (answers: ProfileAnswers): CompleteProfile | undefined => {
+  const { party, pace, clock, comfort, hotelStyle, interests, mustHaves } = answers;
+  const { places, maxFlightHours, stops, redEyes, accessibility } = answers;
+
+  if (!party || !pace || !clock || !comfort || !hotelStyle || !interests || !mustHaves) {
+    return undefined;
+  }
+
+  if (!places || !maxFlightHours || !stops || !redEyes || !accessibility) {
+    return undefined;
+  }
+
+  return {
+    party: party.value,
+    pace: pace.value,
+    clock: clock.value,
+    comfort: comfort.value,
+    hotelStyle: hotelStyle.value,
+    interests: interests.value,
+    mustHaves: mustHaves.value,
+    places: places.value,
+    maxFlightHours: maxFlightHours.value,
+    stops: stops.value,
+    redEyes: redEyes.value,
+    accessibility: accessibility.value,
+  };
+};
+
 // Questions answered with checkboxes named `value`.
 const CHECKBOX_QUESTIONS = new Set<QuestionId>(['interests', 'mustHaves', 'accessibility']);
 

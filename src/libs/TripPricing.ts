@@ -12,11 +12,12 @@ const SANDBOX_AIRLINE = 'ND';
 const HOTELS_PER_PACKAGE = 6;
 
 /**
- * Where a package's hotel is searched: named hotels, or an AI search near a point.
+ * Where a package's hotel is searched: named hotels, an AI search near a point, or every hotel near a point.
  */
 export type HotelArea =
   | { hotelIds: string[] }
-  | { aiSearch: string; latitude: number; longitude: number; radiusMeters: number };
+  | { aiSearch: string; latitude: number; longitude: number; radiusMeters: number }
+  | { latitude: number; longitude: number; radiusMeters: number };
 
 export type PricedTrip = {
   flight: FlightOffer;
@@ -65,7 +66,7 @@ const toPackageHotel = (offer: HotelOffer): PackageHotel => ({
 });
 
 /**
- * Finds the cheapest acceptable round trip. In the sandbox it keeps Nuitée Air when there is any.
+ * Finds the cheapest acceptable round trip. In the sandbox it only considers Nuitée Air when it flies the route.
  * @param input - The trip and the flight rules.
  * @returns The offer, or null when none fits or the search fails.
  */
@@ -82,16 +83,15 @@ const findFlight = async (input: PricingInput) => {
       marginPercent: FLIGHT_MARGIN_PERCENT,
       sessionId: input.sessionId,
     });
-    const accepted = offers.filter((offer) => input.acceptFlight?.(offer) ?? true);
-    const sandboxAir = accepted.filter((offer) =>
+    // In the sandbox only Nuitée Air books: when it flies the route, nothing else is offered.
+    const sandboxAir = offers.filter((offer) =>
       [...offer.outbound.flights, ...(offer.inbound?.flights ?? [])].every((flight) =>
         flight.startsWith(`${SANDBOX_AIRLINE} `),
       ),
     );
+    const pool = input.nuitee.state === 'sandbox' && sandboxAir.length > 0 ? sandboxAir : offers;
 
-    return (
-      (input.nuitee.state === 'sandbox' && sandboxAir.length > 0 ? sandboxAir : accepted)[0] ?? null
-    );
+    return pool.find((offer) => input.acceptFlight?.(offer) ?? true) ?? null;
   } catch (error) {
     logger.info('Flight search failed while pricing', { error: String(error) });
 

@@ -2,6 +2,7 @@
 
 import { getLocale } from 'next-intl/server';
 import { cookies } from 'next/headers';
+import { findDestination } from '@/data/Destinations';
 import { redirect } from '@/libs/I18nNavigation';
 import { forgetProfile, readProfileId, rememberProfile } from '@/libs/SiteCookies';
 import { deleteProfile, getProfileAnswers, saveProfileAnswers } from '@/libs/TravelerProfile';
@@ -26,6 +27,9 @@ export const saveAnswerAction = async (question: string, formData: FormData) => 
   const store = await cookies();
   const id = readProfileId(store);
   const fromProfile = formData.get('from') === 'profile';
+  const place = formData.get('place');
+  const pinned = typeof place === 'string' ? findDestination(place)?.id : undefined;
+  const pin = pinned ? { place: pinned } : {};
   const merged = mergeAnswer({
     answers: (await getProfileAnswers(id)) ?? {},
     question,
@@ -37,7 +41,7 @@ export const saveAnswerAction = async (question: string, formData: FormData) => 
     redirect({
       href: {
         pathname: `/start/${question}`,
-        query: { error: merged.error, ...(fromProfile ? { from: 'profile' } : {}) },
+        query: { error: merged.error, ...(fromProfile ? { from: 'profile' } : {}), ...pin },
       },
       locale,
     });
@@ -57,7 +61,7 @@ export const saveAnswerAction = async (question: string, formData: FormData) => 
     redirect({ href: '/profile', locale });
   }
 
-  redirect({ href: next ? `/start/${next}` : '/start', locale });
+  redirect({ href: { pathname: next ? `/start/${next}` : '/start', query: pin }, locale });
 };
 
 /**
