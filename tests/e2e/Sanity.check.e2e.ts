@@ -28,7 +28,7 @@ test.describe('Sanity', () => {
     test('navigates to the about page from the footer', async ({ page }) => {
       await page.goto('/');
 
-      await page.getByRole('link', { name: 'About' }).click();
+      await page.getByRole('contentinfo').getByRole('link', { name: 'About' }).click();
 
       await expect(page).toHaveURL(/about$/u);
       await expect(page.getByRole('heading', { name: 'SpinTrip kills “someday.”' })).toBeVisible();
