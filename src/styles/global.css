@@ -512,3 +512,63 @@
   transition: stroke-dashoffset 480ms cubic-bezier(0.22, 1, 0.36, 1) 250ms;
   stroke-dashoffset: 0;
 }
+
+/* A section that runs the full width of the window from inside the page's column (the template clips the overflow). */
+.bleed {
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
+}
+
+/* The budget dial: amber up to the thumb, then the empty track (`--range-track` when it sits on a photo). */
+.range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 44px;
+  background: transparent;
+  --fill: 50%;
+}
+.range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 1px;
+  background: linear-gradient(
+    90deg,
+    var(--color-spin) var(--fill),
+    var(--range-track, var(--color-rule)) var(--fill)
+  );
+}
+.range::-moz-range-track {
+  height: 6px;
+  border-radius: 1px;
+  background: linear-gradient(
+    90deg,
+    var(--color-spin) var(--fill),
+    var(--range-track, var(--color-rule)) var(--fill)
+  );
+}
+.range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 22px;
+  height: 36px;
+  margin-top: -15px;
+  border-radius: 4px;
+  border: 2px solid var(--color-board);
+  background: var(--color-spin);
+}
+.range::-moz-range-thumb {
+  width: 18px;
+  height: 32px;
+  border-radius: 4px;
+  border: 2px solid var(--color-board);
+  background: var(--color-spin);
+}
+.range:active::-webkit-slider-thumb {
+  background: var(--color-spin-hot);
+}
+.range:active::-moz-range-thumb {
+  background: var(--color-spin-hot);
+}
+.range:focus-visible {
+  outline: 2px solid var(--color-spin);
+  outline-offset: 4px;
+}

@@ -262,6 +262,102 @@
     "picks_cta": "See the picks",
     "picks_empty": "Nothing here yet. We're still arguing about where we'd go."
   },
+  "HomeShredder": {
+    "kicker": "Excuse shredder",
+    "title_1": "You don’t hate surprises.",
+    "title_2": "You hate deciding.",
+    "torn": "Torn up",
+    "excuses": {
+      "tabs": {
+        "label": "Browser",
+        "excuse": "“Still comparing 14 hotels in Lisbon.”",
+        "scrawl": "since march.",
+        "seat": "No flight"
+      },
+      "saved": {
+        "label": "Saved folder",
+        "excuse": "412 dream spots saved. Zero passport stamps.",
+        "scrawl": "413 now.",
+        "seat": "Still home"
+      },
+      "chat": {
+        "label": "Group chat",
+        "excuse": "“We should totally do a trip this year!”",
+        "scrawl": "sent three years ago.",
+        "seat": "No one booked"
+      },
+      "plant": {
+        "label": "Calendar",
+        "excuse": "Work’s busy. The plant needs me.",
+        "scrawl": "it’s a cactus.",
+        "seat": "Excuse denied"
+      }
+    },
+    "limits_title": "Set your limits.",
+    "limits_punch": "Lose the vote.",
+    "limits_scrawl": "3 rules. zero tabs.",
+    "limits": {
+      "budget": {
+        "title": "Budget",
+        "note": "Not a dollar over."
+      },
+      "days": {
+        "title": "Free days",
+        "note": "Only the dates you pick."
+      },
+      "airport": {
+        "title": "Home airport",
+        "note": "Leaves from yours."
+      }
+    }
+  },
+  "HomeBudget": {
+    "kicker": "Budget",
+    "title": "Name your number.",
+    "body": "Flights, hotel, taxes and fees all fit under it.",
+    "presets": {
+      "p400": "Bus money",
+      "p650": "Cleveland",
+      "p1500": "Sweet spot",
+      "p2800": "Cross an ocean",
+      "p4800": "No ceiling"
+    },
+    "ceiling_label": "Hard trip ceiling",
+    "scenes": {
+      "bus": "Greyhound & grit",
+      "cleveland": "Cleveland · Weekend",
+      "gate": "Gate B6 · Domestic",
+      "wing": "Window seat · Long weekend",
+      "ocean": "Over the Pacific",
+      "beach": "St. John · Beachfront"
+    },
+    "slider_label": "Trip budget in US dollars",
+    "board_label": "Budget {amount}",
+    "stat_ceiling": "Ceiling",
+    "stat_leftover": "Leftover",
+    "stat_leftover_value": "Yours",
+    "stat_control": "Control",
+    "stat_control_value": "0%",
+    "photo_credit": "Photo by {credit}",
+    "remarks": {
+      "r0": "a bus and a prayer.",
+      "r1": "it’s a bus. a long one.",
+      "r2": "cleveland money.",
+      "r3": "cleveland. in february.",
+      "r4": "carry-on. elbows out.",
+      "r5": "long weekend. tinier bag.",
+      "r6": "four digits. look at you.",
+      "r7": "NOW we’re talking.",
+      "r8": "ooh. somebody got paid.",
+      "r9": "window seat. obviously.",
+      "r10": "oceans? crossed.",
+      "r11": "jet lag is a flex.",
+      "r12": "okay, MONEYBAGS.",
+      "r13": "your banker fainted.",
+      "r14": "pick a beach. any beach.",
+      "r15": "all of it? respect."
+    }
+  },
   "AboutPage": {
     "meta_title": "About SpinTrip",
     "meta_description": "SpinTrip kills someday.",
