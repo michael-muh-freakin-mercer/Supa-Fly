@@ -17,6 +17,7 @@
   --color-board: #0e0d0b;
   --color-panel: #181714;
   --color-flap: #23211d;
+  --color-flap-low: #1d1b18;
   --color-rule: #36332c;
 
   /* Text. `faint` clears 4.5:1 on board and panel; use `dim` on flap. */
@@ -27,13 +28,27 @@
   /* Amber: every button, selection and status. */
   --color-spin: #f5a524;
   --color-spin-hot: #ffbf52;
+  --color-spin-deep: #c98110;
 
-  /* Ours, not the airport's: marker white, and the sticker pink on the wordmark's dot alone. */
+  /* Ours, not the airport's: marker white, and sticker pink for the spin sticker and the wordmark's dot. */
   --color-marker: #fffdf5;
   --color-sticker: #ff4d9d;
+  --color-sticker-deep: #d92f7f;
 
   /* Errors. */
   --color-signal: #ff5a4d;
+}
+
+/*
+  next/font sets its variables on SiteTemplate's root, not on :root, so the font aliases above resolve to nothing at
+  :root and plain CSS (`.field-label`, `.scrawl`, `.flap`) fell back to the body font. Declared again on the element
+  that carries the next/font variables, they resolve, and everything inside inherits them.
+*/
+.site-fonts {
+  --font-display: var(--font-barlow-condensed), 'Arial Narrow', sans-serif;
+  --font-body: var(--font-barlow), system-ui, sans-serif;
+  --font-data: var(--font-overpass-mono), ui-monospace, monospace;
+  --font-scrawl: var(--font-sedgwick-ave), cursive;
 }
 
 @layer components {
@@ -53,12 +68,173 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* Marker handwriting: one remark per screen, at most. */
+  /* Marker handwriting: one remark per screen, at most. Tilt it with --tilt; it never sits level with the type. */
   .scrawl {
     display: inline-block;
     font-family: var(--font-scrawl);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: 0.01em;
+    text-transform: none;
     color: var(--color-marker);
-    transform: rotate(-4deg);
+    /* A paint pen lays down a fatter line than the font draws. */
+    -webkit-text-stroke: 0.35px currentColor;
+    transform: rotate(var(--tilt, -4deg));
+    transform-origin: 0 100%;
+  }
+
+  .panel {
+    border-radius: 6px;
+    border: 1px solid var(--color-rule);
+    background: var(--color-panel);
+  }
+
+  .display {
+    font-family: var(--font-display);
+    font-weight: 600;
+    line-height: 0.95;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+  }
+
+  /* Prices and other headline figures. A monospaced comma would split "$1,500" in two. */
+  .amount {
+    font-family: var(--font-display);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Tear line: a dashed rule with a half-moon notch bitten out of each edge. */
+  .perf {
+    position: relative;
+    height: 16px;
+    background: linear-gradient(90deg, var(--color-rule) 55%, transparent 55%) center / 9px 1px
+      repeat-x;
+  }
+  .perf::before,
+  .perf::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 1px solid var(--color-rule);
+    background: var(--color-board);
+  }
+  .perf::before {
+    left: -9px;
+  }
+  .perf::after {
+    right: -9px;
+  }
+
+  /* Dotted leader between a label and its amount. */
+  .leader {
+    flex: 1;
+    min-width: 12px;
+    align-self: flex-end;
+    margin: 0 8px 5px;
+    border-bottom: 1px dotted var(--color-rule);
+  }
+
+  .no-select {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  /* A marker stroke: underline, circle, arrow or strike. Stretched to fit whatever it marks. */
+  .ink {
+    position: absolute;
+    overflow: visible;
+    pointer-events: none;
+    fill: none;
+    stroke: var(--color-marker);
+    stroke-width: var(--ink-w, 3px);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .ink path {
+    vector-effect: non-scaling-stroke;
+  }
+
+  /* Written on, left to right, the way a hand would. */
+  .ink-write {
+    animation: ink-write var(--ink-ms, 380ms) cubic-bezier(0.3, 0.6, 0.35, 1) var(--ink-delay, 0ms)
+      both;
+  }
+
+  /*
+    The sticker: die-cut white edge, stuck on a little crooked, lit from the top left, standing off the board with a
+    shadow and a little pink spill. It lifts under a mouse and goes flat when pressed (`data-pressed`).
+  */
+  .sticker {
+    border: 5px solid var(--color-marker);
+    border-radius: 9999px;
+    background: radial-gradient(
+      circle at 32% 26%,
+      #ff86bd 0%,
+      var(--color-sticker) 42%,
+      #e7378a 100%
+    );
+    color: var(--color-board);
+    text-shadow: 0 1.5px 0 rgb(255 255 255 / 0.3);
+    box-shadow:
+      inset 0 -8px 14px rgb(120 0 60 / 0.32),
+      inset 0 6px 10px rgb(255 255 255 / 0.22),
+      0 3px 0 #c9c2b0,
+      0 5px 0 rgb(0 0 0 / 0.45),
+      0 22px 34px -10px rgb(0 0 0 / 0.8),
+      0 0 60px -6px rgb(255 77 157 / 0.4);
+  }
+  /* Only where there is a real hover: a phone would keep it lifted after the tap. */
+  @media (hover: hover) {
+    .sticker:hover:not([data-pressed]) {
+      translate: 0 -2px;
+      filter: brightness(1.06);
+      box-shadow:
+        inset 0 -8px 14px rgb(120 0 60 / 0.32),
+        inset 0 6px 10px rgb(255 255 255 / 0.22),
+        0 3px 0 #c9c2b0,
+        0 6px 0 rgb(0 0 0 / 0.45),
+        0 28px 40px -10px rgb(0 0 0 / 0.85),
+        0 0 72px -4px rgb(255 77 157 / 0.55);
+    }
+  }
+  .sticker[data-pressed] {
+    translate: 0 2px;
+    background: radial-gradient(
+      circle at 32% 26%,
+      #ff6aa9 0%,
+      var(--color-sticker-deep) 60%,
+      #b8216a 100%
+    );
+    box-shadow:
+      inset 0 4px 12px rgb(80 0 40 / 0.45),
+      0 1px 0 #c9c2b0,
+      0 2px 0 rgb(0 0 0 / 0.5),
+      0 8px 14px -6px rgb(0 0 0 / 0.8),
+      0 0 90px 0 rgb(255 77 157 / 0.6);
+  }
+
+  /* A small crooked die-cut badge. */
+  .mini-sticker {
+    border: 3px solid var(--color-marker);
+    border-radius: 9999px;
+    background: radial-gradient(
+      circle at 30% 25%,
+      #ff86bd 0%,
+      var(--color-sticker) 50%,
+      #e7378a 100%
+    );
+    color: var(--color-board);
+    box-shadow:
+      0 2px 0 #c9c2b0,
+      0 8px 20px -4px rgb(0 0 0 / 0.7),
+      0 0 36px -6px rgb(255 77 157 / 0.5);
   }
 
   /* The wordmark: SPIN on board tiles, the tiles' top halves catching the light, and a sticker for the i's dot. */
@@ -182,4 +358,157 @@
   .flip-in {
     animation: none;
   }
+}
+
+/* ───────────── From SpinTrip v1 (`src/index.css`, `src/landing/landing.css`) ───────────── */
+
+@keyframes ink-write {
+  from {
+    clip-path: inset(-40% 105% -40% -8%);
+  }
+  to {
+    clip-path: inset(-40% -8% -40% -8%);
+  }
+}
+
+/* One split-flap tile (`FlapBoard`). */
+.flap {
+  position: relative;
+  display: block;
+  flex: none;
+  width: var(--flap-w);
+  height: calc(var(--flap-w) * 1.5);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: calc(var(--flap-w) * 1.2);
+  line-height: calc(var(--flap-w) * 1.5);
+  text-align: center;
+  text-transform: uppercase;
+  /* A board can light a column amber (`--flap-ink`), the way it lights a status. */
+  color: var(--flap-ink, var(--color-paper));
+  perspective: calc(var(--flap-w) * 6);
+}
+.flap-half {
+  position: absolute;
+  inset-inline: 0;
+  height: 50%;
+  overflow: hidden;
+  backface-visibility: hidden;
+}
+.flap-half > span {
+  display: block;
+  height: 200%;
+}
+.flap-top {
+  top: 0;
+  border-radius: 4px 4px 0 0;
+  background: var(--color-flap);
+  box-shadow: inset 0 -1px 0 var(--color-board);
+}
+.flap-bot {
+  bottom: 0;
+  border-radius: 0 0 4px 4px;
+  background: var(--color-flap-low);
+}
+.flap-bot > span {
+  transform: translateY(-50%);
+}
+.flap-fold-top {
+  transform-origin: 50% 100%;
+  animation: flap-top var(--flap-ms, 64ms) ease-in both;
+}
+.flap-fold-bot {
+  transform-origin: 50% 0;
+  animation: flap-bot var(--flap-ms, 64ms) ease-out both;
+}
+@keyframes flap-top {
+  0% {
+    transform: rotateX(0deg);
+  }
+  50%,
+  100% {
+    transform: rotateX(-90deg);
+  }
+}
+@keyframes flap-bot {
+  0%,
+  50% {
+    transform: rotateX(90deg);
+  }
+  100% {
+    transform: rotateX(0deg);
+  }
+}
+
+/* Card stock: printed cards with a faint grain and light from above. Both textures are drawn noise, no image files. */
+:root {
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .97 0 0 0 0 .9 0 0 0 .11 -.045'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)'/%3E%3C/svg%3E");
+  --mottle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='640'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.011' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .96 0 0 0 0 .88 0 0 0 .07 -.024'/%3E%3C/filter%3E%3Crect width='640' height='640' filter='url(%23m)'/%3E%3C/svg%3E");
+}
+.card-stock .panel {
+  border-color: rgb(243 239 228 / 0.11);
+  background-color: var(--color-panel);
+  background-image:
+    var(--grain), var(--mottle), linear-gradient(180deg, rgb(255 253 245 / 0.045), transparent 38%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 253 245 / 0.06),
+    0 30px 60px -26px rgb(0 0 0 / 0.95);
+}
+.board-texture {
+  background-color: var(--color-board);
+  background-image:
+    var(--grain),
+    radial-gradient(ellipse 90% 80% at 25% 10%, rgb(255 240 210 / 0.06), transparent 70%);
+}
+
+/* The departure hall: a faint louver grid and an amber glow behind the dark sections. */
+.terminal-grid {
+  background-color: var(--color-board);
+  background-image:
+    var(--grain),
+    radial-gradient(ellipse 70% 55% at 80% 35%, rgb(245 165 36 / 0.08), transparent 70%),
+    linear-gradient(to right, rgb(243 239 228 / 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(243 239 228 / 0.03) 1px, transparent 1px);
+  background-size:
+    220px 220px,
+    100% 100%,
+    72px 72px,
+    72px 72px;
+}
+
+/* The ticker tape under the hero. */
+@keyframes ticker-slide {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+.ticker-track {
+  display: flex;
+  width: max-content;
+  animation: ticker-slide 34s linear infinite;
+}
+.ticker-track:hover {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track {
+    animation: none;
+  }
+}
+
+/* A marker line struck through a word: drawn on once, left to right. */
+.marker-strike {
+  fill: none;
+  stroke: var(--color-marker);
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.marker-strike-on {
+  transition: stroke-dashoffset 480ms cubic-bezier(0.22, 1, 0.36, 1) 250ms;
+  stroke-dashoffset: 0;
 }

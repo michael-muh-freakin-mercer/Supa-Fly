@@ -1,9 +1,29 @@
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { DepartureHero } from '@/components/home/DepartureHero';
 import { PickCard } from '@/components/site/PickCard';
+import { DESTINATIONS } from '@/data/Destinations';
 import { getEditorsPicks } from '@/data/EditorsPicks';
 import { Link } from '@/libs/I18nNavigation';
 import { BUTTON_CLASS, QUIET_BUTTON_CLASS } from '@/utils/SiteConfig';
+
+// The board's widest name, in tiles. Longer names (the national parks) would shrink every tile.
+const BOARD_WIDTH = 10;
+
+/**
+ * Lists the catalog places that fit the departures board, in a fixed shuffled order so the rows mix regions.
+ * @returns Board-ready place names.
+ */
+const boardPlaces = () => {
+  const names = DESTINATIONS.map((place) => place.city.toUpperCase()).filter(
+    (name) => name.length <= BOARD_WIDTH && /^[A-Z ]+$/u.test(name),
+  );
+
+  // Stepping by a number that shares no factor with the length visits every name once.
+  const step = names.length % 7 === 0 ? 5 : 7;
+
+  return names.map((_, i) => names[(i * step) % names.length] ?? '');
+};
 
 type IndexPageProps = {
   params: Promise<{ locale: string }>;
@@ -27,18 +47,51 @@ export default async function IndexPage(props: IndexPageProps) {
 
   return (
     <>
-      <section aria-labelledby="hero-title" className="py-8 sm:py-16">
-        <p className="field-label text-spin">{t('hero_kicker')}</p>
-        <h1
-          id="hero-title"
-          className="mt-3 font-display text-6xl leading-none font-bold uppercase sm:text-8xl"
-        >
-          {t('hero_title')}
-        </h1>
-        <p className="mt-6 max-w-xl text-lg text-paper">{t('hero_body')}</p>
-        <Link href="/start" className={`${BUTTON_CLASS} mt-8`}>
-          {t('hero_cta')}
-        </Link>
+      <section
+        aria-labelledby="hero-title"
+        className="grid items-center gap-10 py-4 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:gap-14 lg:py-10"
+      >
+        <div className="max-w-[660px]">
+          <p className="inline-flex items-center gap-2.5 rounded-[4px] border border-rule bg-panel/90 px-3 py-1.5">
+            <span className="size-2 rounded-full bg-spin" aria-hidden="true" />
+            <span className="data text-xs font-bold tracking-[0.12em] text-paper uppercase">
+              {t('hero_kicker')}
+            </span>
+          </p>
+          <h1
+            id="hero-title"
+            className="display mt-5 text-[clamp(64px,11vw,148px)] leading-[0.88] font-bold tracking-[-0.01em]"
+          >
+            <span className="block">{t('hero_title_1')}</span>{' '}
+            <span className="block text-spin">{t('hero_title_2')}</span>
+          </h1>
+          <p className="mt-6 max-w-[34rem] text-[clamp(18px,1.4vw,22px)] leading-[1.45] text-paper/85">
+            {t('hero_body')}
+          </p>
+          <div className="mt-9 flex flex-wrap items-center gap-4">
+            <Link href="/start" className={BUTTON_CLASS}>
+              {t('hero_cta')}
+            </Link>
+            <Link href="/picks" className={QUIET_BUTTON_CLASS}>
+              {t('hero_picks')}
+            </Link>
+          </div>
+        </div>
+
+        <DepartureHero
+          places={boardPlaces()}
+          statuses={t('board_statuses').split('|')}
+          labels={{
+            departures: t('board_departures'),
+            gate: t('board_gate'),
+            destination: t('board_destination'),
+            status: t('board_status'),
+            someday: t('board_someday'),
+            boarding: t('board_boarding'),
+            canceled: t('board_canceled'),
+            remark: t('board_remark'),
+          }}
+        />
       </section>
 
       <section aria-labelledby="picks-title" className="border-t border-rule py-10">

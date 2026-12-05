@@ -29,7 +29,7 @@ export const SiteTemplate = (props: { buildHref: string; children: React.ReactNo
 
   return (
     <div
-      className={`${display.variable} ${body.variable} ${data.variable} ${scrawl.variable} flex min-h-screen flex-col bg-board font-body text-paper antialiased`}
+      className={`${display.variable} ${body.variable} ${data.variable} ${scrawl.variable} site-fonts terminal-grid flex min-h-screen flex-col font-body text-paper antialiased`}
     >
       <a
         href="#main"
