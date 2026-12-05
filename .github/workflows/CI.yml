@@ -165,6 +165,8 @@ jobs:
           args: sh -c "HOME=/root npm run test:e2e" # Set HOME to /root to avoid Playwright error with Firebox
         env:
           CLERK_SECRET_KEY: ${{ secrets.CLERK_SECRET_KEY }}
+          # The editors' pick and trip build tests price trips in LiteAPI's sandbox.
+          LITEAPI_SANDBOX_KEY: ${{ secrets.LITEAPI_SANDBOX_KEY }}
 
       - name: Fix test results permission # Give permissions to test results needed by Chromatic
         run: |
