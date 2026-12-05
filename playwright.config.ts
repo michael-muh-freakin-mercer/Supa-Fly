@@ -42,6 +42,8 @@ export default defineConfig<ChromaticConfig>({
       NEXT_PUBLIC_SENTRY_DISABLED: 'true',
       NEXT_PUBLIC_APP_URL: baseURL,
       PORT,
+      // The editors' picks tests price the fixture pick.
+      EDITORS_PICKS_FIXTURE: 'tests/fixtures/editors-picks.json',
     },
   },
 

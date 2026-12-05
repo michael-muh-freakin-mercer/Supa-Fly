@@ -1,0 +1,28 @@
+[
+  {
+    "slug": "vegas-test-pick",
+    "title": "Vegas, minus the regret",
+    "place": {
+      "city": "Las Vegas",
+      "region": "NV",
+      "airport": "LAS",
+      "lat": 36.17,
+      "lon": -115.14,
+      "timeZone": "America/Los_Angeles"
+    },
+    "nights": [2, 3, 4],
+    "bestMonths": [3, 4, 5, 10, 11],
+    "hotel": {
+      "aiSearch": "hotel with a pool near the Strip",
+      "area": { "name": "Center Strip", "lat": 36.1147, "lon": -115.1728 }
+    },
+    "interests": ["nightlife", "food", "live_music"],
+    "note": "A test pick. One show, one long dinner, one pool day. That's the whole plan.",
+    "dayIdeas": ["Pool until three, then a nap", "One show, booked that morning"],
+    "photo": {
+      "src": "/photos/dest/vegas.webp",
+      "alt": "The Las Vegas Strip before sunrise",
+      "credit": "Eric Kilby, CC BY-SA 2.0, Wikimedia Commons"
+    }
+  }
+]
