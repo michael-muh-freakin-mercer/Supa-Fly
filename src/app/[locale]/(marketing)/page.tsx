@@ -99,21 +99,22 @@ export default async function IndexPage(props: IndexPageProps) {
       <ExcuseShredder />
       <BudgetDial />
 
-      <section aria-labelledby="picks-title" className="border-t border-rule py-10">
-        <h2 id="picks-title" className="font-display text-4xl font-bold uppercase">
-          {t('picks_title')}
+      <section aria-labelledby="picks-title" className="py-20">
+        <p className="field-label text-spin">{t('picks_title')}</p>
+        <h2
+          id="picks-title"
+          className="display mt-3 text-[clamp(44px,5.6vw,80px)] leading-[0.9] font-bold"
+        >
+          {picks.length > 0 ? t('picks_heading') : t('picks_empty')}
         </h2>
-        <p className="mt-2 max-w-xl text-dim">
-          {picks.length > 0 ? t('picks_body') : t('picks_empty')}
-        </p>
         {picks.length > 0 && (
-          <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {picks.map((pick) => (
               <PickCard key={pick.slug} pick={pick} />
             ))}
           </div>
         )}
-        <Link href="/picks" className={`${QUIET_BUTTON_CLASS} mt-6`}>
+        <Link href="/picks" className={`${QUIET_BUTTON_CLASS} mt-8`}>
           {t('picks_cta')}
         </Link>
       </section>

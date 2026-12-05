@@ -258,7 +258,7 @@
     "board_canceled": "Canceled",
     "board_remark": "guess. you’re wrong.",
     "picks_title": "Editors' picks",
-    "picks_body": "Trips we'd take ourselves. Pick your dates and we'll price them for real.",
+    "picks_heading": "Trips we’d take ourselves.",
     "picks_cta": "See the picks",
     "picks_empty": "Nothing here yet. We're still arguing about where we'd go."
   },
@@ -556,7 +556,7 @@
     "meta_title": "Editors' picks",
     "meta_description": "Trips we'd take ourselves. Pick your dates and we price them live, all-in.",
     "title": "Editors' picks",
-    "intro": "Trips we'd take ourselves. Pick your dates and we price them for real: flight, hotel, all-in.",
+    "heading": "Trips we’d take ourselves.",
     "empty": "Nothing here yet. We're still arguing about where we'd go.",
     "empty_cta": "Build my trip instead"
   },
