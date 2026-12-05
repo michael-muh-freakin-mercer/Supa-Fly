@@ -3,34 +3,38 @@ import Image from 'next/image';
 import { Link } from '@/libs/I18nNavigation';
 import type { EditorsPick } from '@/validations/EditorsPickValidation';
 
-// One editors' pick on a list: the photo, the title and place, our note, and a nudge to price it. Never an estimate.
+// One editors' pick on a list, printed like a pass: the photo, the place and title, our note, and a stub to price it.
+// Never an estimate.
 export const PickCard = (props: { pick: EditorsPick }) => {
   const t = useTranslations('PickCard');
   const { pick } = props;
 
   return (
-    <Link
-      href={`/picks/${pick.slug}`}
-      className="group block overflow-hidden rounded border border-rule bg-panel hover:border-spin"
-    >
-      <div className="relative aspect-[3/2]">
-        <Image
-          src={pick.photo.src}
-          alt={pick.photo.alt}
-          fill
-          unoptimized
-          className="object-cover"
-        />
-      </div>
-      <div className="space-y-2 p-4">
-        <p className="field-label text-dim">
-          {pick.place.city}, {pick.place.region}
+    <Link href={`/picks/${pick.slug}`} className="card-stock group block">
+      <div className="panel flex h-full flex-col overflow-hidden transition-colors group-hover:border-spin/60">
+        <div className="relative aspect-[3/2] overflow-hidden">
+          <Image
+            src={pick.photo.src}
+            alt={pick.photo.alt}
+            fill
+            unoptimized
+            className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+          />
+          <div className="absolute inset-x-0 bottom-0 h-20 bg-[linear-gradient(transparent,rgb(14_13_11/0.75))]" />
+          <span className="data absolute bottom-3 left-4 rounded-[3px] bg-board/80 px-2 py-1 text-xs font-bold tracking-[0.1em] text-paper uppercase">
+            {pick.place.city}, {pick.place.region}
+          </span>
+        </div>
+        <div className="flex-1 space-y-2 p-5">
+          <h3 className="display text-[26px] leading-[1.02] font-bold group-hover:text-spin">
+            {pick.title}
+          </h3>
+          <p className="line-clamp-3 text-sm text-dim">{pick.note}</p>
+        </div>
+        <div className="perf" />
+        <p className="data px-5 pt-1 pb-4 text-xs font-bold tracking-[0.1em] text-spin uppercase">
+          {t('price_prompt')} →
         </p>
-        <h3 className="font-display text-2xl leading-tight font-bold uppercase group-hover:text-spin">
-          {pick.title}
-        </h3>
-        <p className="text-sm text-dim">{pick.note}</p>
-        <p className="font-data text-sm text-spin">{t('price_prompt')}</p>
       </div>
     </Link>
   );

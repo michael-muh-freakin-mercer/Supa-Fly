@@ -5,7 +5,7 @@ test.describe('Visual testing', () => {
     test('takes a screenshot of the home page', async ({ page }, testInfo) => {
       await page.goto('/');
 
-      await expect(page.getByRole('heading', { name: 'Pick a trip. Pack a bag.' })).toBeVisible();
+      await expect(page.getByRole('heading', { name: /Someday is\s*canceled/iu })).toBeVisible();
 
       await takeSnapshot(page, testInfo);
     });
