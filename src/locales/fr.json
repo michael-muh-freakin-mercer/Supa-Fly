@@ -552,7 +552,8 @@
     "status_needs_attention": "We're on it"
   },
   "PickCard": {
-    "price_prompt": "Pick dates to see the price"
+    "price_prompt": "Pick dates to see the price",
+    "read_prompt": "Read why we'd go"
   },
   "PicksPage": {
     "meta_title": "Editors' picks",
@@ -575,7 +576,10 @@
     "still_pricing": "Still pricing this one.",
     "refresh": "Check again",
     "nothing_fits": "Those dates are full up. Your budget's fine. Your dates are the problem. Give us a few more days either side.",
-    "book_cta": "Book this trip"
+    "book_cta": "Book this trip",
+    "organizer_title": "We don't book this one",
+    "organizer_body": "{name} runs it, and they run it better than we could. Sign up with them.",
+    "organizer_cta": "Go to {name}"
   },
   "PickPricingForm": {
     "checkin": "Leave on",

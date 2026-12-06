@@ -24,5 +24,28 @@
       "alt": "The Las Vegas Strip before sunrise",
       "credit": "Eric Kilby, CC BY-SA 2.0, Wikimedia Commons"
     }
+  },
+  {
+    "slug": "rally-test-pick",
+    "title": "A rally someone else runs",
+    "place": {
+      "city": "Prague",
+      "region": "Czechia",
+      "country": "CZ",
+      "airport": "PRG",
+      "lat": 50.0755,
+      "lon": 14.4378,
+      "timeZone": "Europe/Prague"
+    },
+    "bestMonths": [7],
+    "organizer": { "name": "Rally Test Club", "url": "https://example.com/rally" },
+    "interests": ["scenic_drives"],
+    "note": "A test pick we don't book. Its page links to the people who run it.",
+    "dayIdeas": ["Launch day, then east"],
+    "photo": {
+      "src": "/photos/picks/mongol-rally.webp",
+      "alt": "An old ambulance on a recovery truck on the steppe",
+      "credit": "HolidayExtras.com, CC BY 2.0, Wikimedia Commons"
+    }
   }
 ]

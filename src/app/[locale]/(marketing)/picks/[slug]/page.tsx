@@ -11,6 +11,8 @@ import type { TripBuild } from '@/libs/TripBuild';
 import { getBuild } from '@/libs/TripBuild';
 import { BUTTON_CLASS } from '@/utils/SiteConfig';
 import { addDays } from '@/utils/SiteFormat';
+import type { BookablePick, EditorsPick } from '@/validations/EditorsPickValidation';
+import { isBookablePick } from '@/validations/EditorsPickValidation';
 
 type PickPageProps = {
   params: Promise<{ locale: string; slug: string }>;
@@ -64,6 +66,56 @@ const PricedPick = async (props: { build: TripBuild; locale: string }) => {
   );
 };
 
+// A trip we don't book: who runs it, and a link to sign up with them.
+const OrganizerSection = async (props: {
+  organizer: NonNullable<EditorsPick['organizer']>;
+  locale: string;
+}) => {
+  const t = await getTranslations({ locale: props.locale, namespace: 'PickPage' });
+
+  return (
+    <section aria-labelledby="organizer-title" className="space-y-6">
+      <h2 id="organizer-title" className="font-display text-3xl font-bold uppercase">
+        {t('organizer_title')}
+      </h2>
+      <p className="text-lg">{t('organizer_body', { name: props.organizer.name })}</p>
+      <a href={props.organizer.url} target="_blank" rel="noopener" className={BUTTON_CLASS}>
+        {t('organizer_cta', { name: props.organizer.name })}
+      </a>
+    </section>
+  );
+};
+
+// The price form, and the price when a build for this pick is open.
+const PricingSection = async (props: { pick: BookablePick; build?: TripBuild; locale: string }) => {
+  const t = await getTranslations({ locale: props.locale, namespace: 'PickPage' });
+  const earliest = addDays(new Date().toISOString().slice(0, 10), DEFAULT_LEAD_DAYS);
+  const dates =
+    props.pick.dates && props.pick.dates.checkin >= earliest
+      ? props.pick.dates
+      : { checkin: earliest, checkout: addDays(earliest, props.pick.nights[1]) };
+
+  return (
+    <section aria-labelledby="price-title" className="space-y-6">
+      <h2 id="price-title" className="font-display text-3xl font-bold uppercase">
+        {props.build ? t('priced_title') : t('price_title')}
+      </h2>
+      {props.build && <PricedPick build={props.build} locale={props.locale} />}
+      <div className={props.build ? 'border-t border-rule pt-6' : ''}>
+        {props.build && <h3 className="field-label mb-4 text-dim">{t('other_dates')}</h3>}
+        <PickPricingForm
+          slug={props.pick.slug}
+          airport={props.pick.place.airport}
+          areaName={props.pick.hotel.area.name}
+          airports={AIRPORTS}
+          defaults={dates}
+          nights={props.pick.nights}
+        />
+      </div>
+    </section>
+  );
+};
+
 export default async function PickPage(props: PickPageProps) {
   const { locale, slug } = await props.params;
   const query = await props.searchParams;
@@ -77,11 +129,6 @@ export default async function PickPage(props: PickPageProps) {
 
   const found = query.build ? await getBuild(query.build) : undefined;
   const build = found?.kind === 'pick' && found.request.pick === slug ? found : undefined;
-  const earliest = addDays(new Date().toISOString().slice(0, 10), DEFAULT_LEAD_DAYS);
-  const dates =
-    pick.dates && pick.dates.checkin >= earliest
-      ? pick.dates
-      : { checkin: earliest, checkout: addDays(earliest, pick.nights[1]) };
 
   return (
     <div className="grid gap-10 lg:grid-cols-[1fr_28rem]">
@@ -106,9 +153,11 @@ export default async function PickPage(props: PickPageProps) {
           </h1>
         </div>
         <p className="text-lg">{pick.note}</p>
-        <p className="font-data text-sm text-dim">
-          {t('nights', { min: pick.nights[0], max: pick.nights[2] })}
-        </p>
+        {pick.nights && (
+          <p className="font-data text-sm text-dim">
+            {t('nights', { min: pick.nights[0], max: pick.nights[2] })}
+          </p>
+        )}
         {pick.place.country !== 'US' && <p className="text-dim">{t('passport')}</p>}
         {pick.dayIdeas.length > 0 && (
           <section>
@@ -121,23 +170,11 @@ export default async function PickPage(props: PickPageProps) {
           </section>
         )}
       </article>
-      <section aria-labelledby="price-title" className="space-y-6">
-        <h2 id="price-title" className="font-display text-3xl font-bold uppercase">
-          {build ? t('priced_title') : t('price_title')}
-        </h2>
-        {build && <PricedPick build={build} locale={locale} />}
-        <div className={build ? 'border-t border-rule pt-6' : ''}>
-          {build && <h3 className="field-label mb-4 text-dim">{t('other_dates')}</h3>}
-          <PickPricingForm
-            slug={pick.slug}
-            airport={pick.place.airport}
-            areaName={pick.hotel.area.name}
-            airports={AIRPORTS}
-            defaults={dates}
-            nights={pick.nights}
-          />
-        </div>
-      </section>
+      {isBookablePick(pick) ? (
+        <PricingSection pick={pick} build={build} locale={locale} />
+      ) : (
+        pick.organizer && <OrganizerSection organizer={pick.organizer} locale={locale} />
+      )}
     </div>
   );
 }

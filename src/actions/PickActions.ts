@@ -10,7 +10,7 @@ import { passesBotAndRateChecks } from '@/libs/SiteGuard';
 import { createBuild, findCachedBuild, finishBuild } from '@/libs/TripBuild';
 import { nightsBetween } from '@/utils/SiteFormat';
 import type { TripRequest } from '@/utils/SitePackage';
-import { pickPricingSchema } from '@/validations/EditorsPickValidation';
+import { isBookablePick, pickPricingSchema } from '@/validations/EditorsPickValidation';
 
 export type PickPricingState = {
   error?: 'blocked' | 'invalid' | 'unavailable';
@@ -58,7 +58,7 @@ export const pricePickAction = async (
   const pick = findEditorsPick(slug);
   const nuitee = getNuitee();
 
-  if (!pick || !nuitee) {
+  if (!pick || !isBookablePick(pick) || !nuitee) {
     return { error: 'unavailable' };
   }
 

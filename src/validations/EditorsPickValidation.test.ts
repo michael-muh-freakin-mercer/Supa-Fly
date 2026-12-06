@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { editorsPickSchema, editorsPicksSchema, pickPricingSchema } from './EditorsPickValidation';
+import {
+  editorsPickSchema,
+  editorsPicksSchema,
+  isBookablePick,
+  pickPricingSchema,
+} from './EditorsPickValidation';
 
 const pick = {
   slug: 'asheville-in-october',
@@ -71,6 +76,35 @@ describe('EditorsPickValidation', () => {
 
     it('rejects a slug with spaces or capitals', () => {
       expect(editorsPickSchema.safeParse({ ...pick, slug: 'Asheville Fall' }).success).toBeFalsy();
+    });
+  });
+
+  describe('a pick we do not book', () => {
+    const { hotel: _hotel, nights: _nights, ...unbooked } = pick;
+    const organizer = { name: 'The Adventurists', url: 'https://theadventurists.com/mongol-rally' };
+
+    it('accepts an organizer in place of a hotel and nights', () => {
+      const parsed = editorsPickSchema.parse({ ...unbooked, organizer });
+
+      expect(isBookablePick(parsed)).toBeFalsy();
+    });
+
+    it('rejects a pick with neither a hotel nor an organizer', () => {
+      expect(editorsPickSchema.safeParse(unbooked).success).toBeFalsy();
+    });
+
+    it('rejects a pick with both a hotel and an organizer', () => {
+      expect(editorsPickSchema.safeParse({ ...pick, organizer }).success).toBeFalsy();
+    });
+
+    it('rejects a hotel without nights', () => {
+      expect(editorsPickSchema.safeParse({ ...unbooked, hotel: pick.hotel }).success).toBeFalsy();
+    });
+
+    it('rejects an organizer link that is not https', () => {
+      const insecure = { ...organizer, url: 'http://theadventurists.com' };
+
+      expect(editorsPickSchema.safeParse({ ...unbooked, organizer: insecure }).success).toBeFalsy();
     });
   });
 
