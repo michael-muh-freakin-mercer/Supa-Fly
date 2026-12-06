@@ -23,9 +23,13 @@ export default async function PicksPage(props: PicksPageProps) {
   const picks = getEditorsPicks();
 
   return (
-    <div className="space-y-6">
-      <h1 className="font-display text-5xl font-bold uppercase sm:text-7xl">{t('title')}</h1>
-      <p className="max-w-xl text-dim">{t('intro')}</p>
+    <div className="space-y-10 py-6">
+      <div>
+        <p className="field-label text-spin">{t('title')}</p>
+        <h1 className="display mt-3 text-[clamp(52px,7vw,104px)] leading-[0.9] font-bold">
+          {t('heading')}
+        </h1>
+      </div>
       {picks.length === 0 ? (
         <div className="space-y-4">
           <p className="text-lg">{t('empty')}</p>
