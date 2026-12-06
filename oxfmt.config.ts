@@ -4,7 +4,7 @@ import ultracite from 'ultracite/oxfmt';
 export default defineConfig({
   extends: [ultracite],
   singleQuote: true,
-  ignorePatterns: ['migrations/*', '*.md'],
+  ignorePatterns: ['migrations/*', '*.md', 'public/legal/**'],
   sortImports: {
     ignoreCase: true,
     newlinesBetween: false,

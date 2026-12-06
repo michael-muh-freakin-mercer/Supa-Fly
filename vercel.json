@@ -6,5 +6,9 @@
       "path": "/api/cron/expire-holds",
       "requestMethod": "GET"
     }
-  }
+  },
+  "redirects": [
+    { "source": "/terms", "destination": "/legal/terms.html", "permanent": false },
+    { "source": "/privacy", "destination": "/legal/privacy.html", "permanent": false }
+  ]
 }
