@@ -13,6 +13,16 @@ Picks can be abroad. Set `country`, and the pick page tells travelers to bring a
 
 Cards never show a price until dates are picked. No estimates.
 
+## Picks we don't book
+
+Some trips belong to someone else, such as a rally with its own entry. Leave out `hotel`, `nights` and `dates`, and add an `organizer` instead:
+
+```ts
+organizer: { name: 'The Adventurists', url: 'https://theadventurists.com/mongol-rally' },
+```
+
+The page shows the note and day ideas, and a button to the organizer in place of the price form. The card says "Read why we'd go" instead of asking for dates. A pick has a hotel and nights, or an organizer, never both.
+
 ## Fill-in template
 
 Copy this into the `EDITORS_PICKS` list and replace every value.

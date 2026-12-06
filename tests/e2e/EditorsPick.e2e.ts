@@ -8,7 +8,7 @@ import { expect, test } from '@playwright/test';
 const daysFromNow = (days: number) =>
   new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
 
-// Prices the fixture pick (tests/fixtures/editors-picks.json) live in the Nuitee sandbox.
+// The fixture picks (tests/fixtures/editors-picks.json): one priced live in the Nuitee sandbox, one we don't book.
 test.describe("Editors' picks", () => {
   test('prices the fixture pick for set dates', async ({ page }) => {
     test.setTimeout(150_000);
@@ -23,5 +23,15 @@ test.describe("Editors' picks", () => {
     await expect(page).toHaveURL(/build=/u, { timeout: 120_000 });
     await expect(page.getByRole('heading', { name: 'Your price' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Book this trip' })).toBeVisible();
+  });
+
+  test('links a pick we do not book to its organizer', async ({ page }) => {
+    await page.goto('/picks/rally-test-pick');
+
+    await expect(page.getByRole('link', { name: 'Go to Rally Test Club' })).toHaveAttribute(
+      'href',
+      'https://example.com/rally',
+    );
+    await expect(page.getByRole('button', { name: 'See the price' })).toBeHidden();
   });
 });

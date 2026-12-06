@@ -9,14 +9,14 @@ import { createBuild, finishBuild } from '@/libs/TripBuild';
 import { tripBookingItemSchema, tripBookingSchema, tripBuildSchema } from '@/models/Schema';
 import { NuiteeError } from '@/utils/NuiteeConnect';
 import type { TripRequest } from '@/utils/SitePackage';
-import { editorsPicksSchema } from '@/validations/EditorsPickValidation';
+import { editorsPicksSchema, isBookablePick } from '@/validations/EditorsPickValidation';
 import type { TravelerDetails } from '@/validations/TravelerValidation';
 import { payWithTestCard } from './PaymentSdk';
 import { isSandbox, requireSandbox, sandboxTrip } from './SandboxTrip';
 
-const [pick] = editorsPicksSchema.parse(
-  JSON.parse(readFileSync('tests/fixtures/editors-picks.json', 'utf-8')),
-);
+const pick = editorsPicksSchema
+  .parse(JSON.parse(readFileSync('tests/fixtures/editors-picks.json', 'utf-8')))
+  .find(isBookablePick);
 
 const traveler: TravelerDetails = {
   travelers: [
@@ -77,7 +77,7 @@ describe.runIf(isSandbox)('Site flight failure in the sandbox', () => {
     });
 
     if (!pick) {
-      throw new Error('The picks fixture has no pick');
+      throw new Error('The picks fixture has no pick we book');
     }
 
     const priced = await pricePick({ nuitee, pick, request, sessionId: state.buildId });

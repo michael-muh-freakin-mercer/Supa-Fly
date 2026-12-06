@@ -1,6 +1,6 @@
 import { nightsBetween } from '@/utils/SiteFormat';
 import type { SitePackage, TripRequest } from '@/utils/SitePackage';
-import type { EditorsPick } from '@/validations/EditorsPickValidation';
+import type { BookablePick } from '@/validations/EditorsPickValidation';
 import type { NuiteeClient } from './NuiteeConnect';
 import type { HotelArea } from './TripPricing';
 import { priceTrip } from './TripPricing';
@@ -14,7 +14,7 @@ const PICK_RADIUS_METERS = 8000;
  * @param pick - The pick.
  * @returns The areas, in order.
  */
-const pickHotelAreas = (pick: EditorsPick): HotelArea[] => [
+const pickHotelAreas = (pick: BookablePick): HotelArea[] => [
   ...(pick.hotel.hotelId ? [{ hotelIds: [pick.hotel.hotelId] }] : []),
   {
     aiSearch: pick.hotel.aiSearch,
@@ -32,7 +32,7 @@ const pickHotelAreas = (pick: EditorsPick): HotelArea[] => [
  */
 export const pricePick = async (options: {
   nuitee: NuiteeClient;
-  pick: EditorsPick;
+  pick: BookablePick;
   request: TripRequest;
   sessionId: string;
 }): Promise<SitePackage | { failed: 'flight' | 'hotel' }> => {

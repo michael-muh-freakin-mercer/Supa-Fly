@@ -2,8 +2,10 @@ import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import { Link } from '@/libs/I18nNavigation';
 import type { EditorsPick } from '@/validations/EditorsPickValidation';
+import { isBookablePick } from '@/validations/EditorsPickValidation';
 
-// One editors' pick on a list, printed like a pass: the photo, the place and title, our note, and a stub to price it.
+// One editors' pick on a list, printed like a pass: the photo, the place and title, our note, and a stub to price it
+// or, when we don't book it, to read it.
 // Never an estimate.
 export const PickCard = (props: { pick: EditorsPick }) => {
   const t = useTranslations('PickCard');
@@ -33,7 +35,7 @@ export const PickCard = (props: { pick: EditorsPick }) => {
         </div>
         <div className="perf" />
         <p className="data px-5 pt-1 pb-4 text-xs font-bold tracking-[0.1em] text-spin uppercase">
-          {t('price_prompt')} →
+          {isBookablePick(pick) ? t('price_prompt') : t('read_prompt')} →
         </p>
       </div>
     </Link>
