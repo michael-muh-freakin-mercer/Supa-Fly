@@ -52,7 +52,7 @@ Branch: `feat/spintrip-site`, from `main`. `feat/nuitee-connect` is already merg
   - A `2014` puts the leg back to `held`, so the form shows again.
 - **Half-failed packages.**
   - The flight fails after the hotel books: cancel the hotel, record Nuitee's refund and mark the trip `needs_attention`.
-  - The hotel is booked but the flight is never paid: `/api/cron/expire-holds` runs every 10 minutes (`vercel.json`). It cancels the hotel when the flight hold expires or 30 minutes pass, whichever comes first.
+  - The hotel is booked but the flight is never paid: `/api/cron/expire-holds` runs every 15 minutes (Vercel Schedule, `vercel.json`). It cancels the hotel when the flight hold expires or 30 minutes pass, whichever comes first.
 - **Storage.**
   - `trip_booking` gets `site_status`, `details` (the package snapshot) and `contact` (names, email and phone for booking).
   - `trip_booking_item` gets `transaction_id`, `secret_key` (cleared once paid), `hold_expires_at` and `paid_at`.

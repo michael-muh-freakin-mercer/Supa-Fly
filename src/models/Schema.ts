@@ -43,7 +43,8 @@ export const counterSchema = pgTable('counter', {
  * Where a supplier booking stands. `held`: prebooked on the public site, waiting for the traveler's card. `paid`: the
  * traveler paid through the Payment SDK and the booking hasn't been sent yet. `booking`: the call to Nuitee is under
  * way. `unknown`: the call timed out, so the booking may exist; check Nuitee before booking again. `not_booked`:
- * skipped because the flight didn't book.
+ * skipped because the flight didn't book. `cancelling`: a scheduled run is cancelling a site hotel whose flight was
+ * never paid.
  */
 export const TRIP_ITEM_STATUSES = [
   'held',
@@ -54,6 +55,7 @@ export const TRIP_ITEM_STATUSES = [
   'unknown',
   'not_booked',
   'cancel_pending',
+  'cancelling',
   'cancelled',
 ] as const;
 

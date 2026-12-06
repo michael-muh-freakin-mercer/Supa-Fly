@@ -38,16 +38,10 @@ const RATE_LIMIT_RETRIES = 3;
 
 // The admin's bookings charge the card saved on the Nuitee account (SpinTrip docs/DECISIONS.md, D-001). The public
 // site's travelers pay each leg through Nuitee's Payment SDK, and the booking then names that payment's transaction
-// (D-007).
-const ACCOUNT_CARD = { method: 'ACC_CREDIT_CARD' };
-
-/**
- * The payment a booking is made with: the account card, or a Payment SDK transaction the traveler already paid.
- * @param transactionId - The SDK transaction, when there is one.
- * @returns The `payment` field of a booking body.
- */
-const paymentFor = (transactionId: string | undefined) =>
-  transactionId ? { method: 'TRANSACTION_ID', transactionId } : ACCOUNT_CARD;
+// (D-007). Every booking names its payment: there is no fallback to the account card.
+export type BookingPayment =
+  | { method: 'ACC_CREDIT_CARD' }
+  | { method: 'TRANSACTION_ID'; transactionId: string };
 
 type Traveler = { firstName: string; lastName: string; email: string };
 
@@ -121,7 +115,7 @@ const parseResponse = <T extends z.ZodType>(
  * @param config - The environment and its key.
  * @returns The flight and hotel calls.
  */
-const createNuiteeClient = (config: { state: 'live' | 'sandbox'; apiKey: string }) => {
+export const createNuiteeClient = (config: { state: 'live' | 'sandbox'; apiKey: string }) => {
   /**
    * Calls Nuitee Connect and logs the endpoint, status and time, never the key or the body.
    * A timeout is an error whose outcome is unknown: on a booking, look the booking up before trying again.
@@ -349,12 +343,12 @@ const createNuiteeClient = (config: { state: 'live' | 'sandbox'; apiKey: string 
      * Books and tickets a prebooked flight, on the account card or on the traveler's Payment SDK transaction. Never
      * call it twice for one prebook: on a timeout, look the booking up by PNR before doing anything else.
      * @param prebookId - The prebook to book.
-     * @param options - The SDK transaction the traveler paid, if any, and the journey's session id.
+     * @param options - The payment, and the journey's session id.
      * @returns The booking, with the airline record locators.
      */
     bookFlight: async (
       prebookId: string,
-      options?: { transactionId?: string; sessionId?: string },
+      options: { payment: BookingPayment; sessionId?: string },
     ) => {
       const { body } = await call({
         method: 'POST',
@@ -363,8 +357,8 @@ const createNuiteeClient = (config: { state: 'live' | 'sandbox'; apiKey: string 
         timeoutMs: BOOKING_TIMEOUT_MS,
         body: {
           prebookId,
-          payment: paymentFor(options?.transactionId),
-          ...(options?.sessionId ? { sessionId: options.sessionId } : {}),
+          payment: options.payment,
+          ...(options.sessionId ? { sessionId: options.sessionId } : {}),
         },
       });
 
@@ -563,7 +557,7 @@ const createNuiteeClient = (config: { state: 'live' | 'sandbox'; apiKey: string 
     /**
      * Books a prebooked hotel, on the account card or on the traveler's Payment SDK transaction. `clientReference` is
      * the hub's own id for the booking: on a timeout, find the booking by it before trying again.
-     * @param input - The prebook, the reference, the holder, one guest per room and the SDK transaction, if any.
+     * @param input - The prebook, the reference, the holder, one guest per room and the payment.
      * @returns The booking, with the hotel's confirmation code.
      */
     bookHotel: async (input: {
@@ -571,7 +565,7 @@ const createNuiteeClient = (config: { state: 'live' | 'sandbox'; apiKey: string 
       clientReference: string;
       holder: Traveler;
       guests: Traveler[];
-      transactionId?: string;
+      payment: BookingPayment;
     }) => {
       const { body } = await call({
         method: 'POST',
@@ -583,7 +577,7 @@ const createNuiteeClient = (config: { state: 'live' | 'sandbox'; apiKey: string 
           clientReference: input.clientReference,
           holder: input.holder,
           guests: input.guests.map((guest, index) => ({ occupancyNumber: index + 1, ...guest })),
-          payment: paymentFor(input.transactionId),
+          payment: input.payment,
         },
       });
 

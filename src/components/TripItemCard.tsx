@@ -21,6 +21,7 @@ const STATUS_COLOR: Record<TripItem['status'], string> = {
   unknown: 'text-red-600',
   not_booked: 'text-slate-500',
   cancel_pending: 'text-amber-600',
+  cancelling: 'text-amber-600',
   cancelled: 'text-slate-500',
 };
 

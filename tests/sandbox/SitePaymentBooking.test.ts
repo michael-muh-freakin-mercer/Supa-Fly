@@ -78,7 +78,7 @@ describe.runIf(isSandbox)('Site payment booking in the sandbox', () => {
       clientReference,
       holder: sandboxTrip.traveler,
       guests: [sandboxTrip.traveler],
-      transactionId: trip.hotel.transactionId,
+      payment: { method: 'TRANSACTION_ID', transactionId: trip.hotel.transactionId },
     });
     trip.hotel.bookingId = hotel.bookingId;
 
@@ -88,7 +88,7 @@ describe.runIf(isSandbox)('Site payment booking in the sandbox', () => {
   it('pays the flight with the test card and books it', async () => {
     const paid = await payWithTestCard(trip.flight.secretKey);
     const flight = await requireSandbox().bookFlight(trip.flight.prebookId, {
-      transactionId: trip.flight.transactionId,
+      payment: { method: 'TRANSACTION_ID', transactionId: trip.flight.transactionId },
     });
     trip.flight.bookingId = flight.bookingId;
 
