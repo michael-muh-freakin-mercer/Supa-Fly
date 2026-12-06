@@ -1,15 +1,26 @@
 # Supa Fly
 
-Build fast. Ship faster.
+The code behind [SpinTrip](https://www.spintrip.fly): real trips, priced live and all-in, under your budget.
+
+Tell SpinTrip how you travel, your dates and your budget. It builds up to three trips that fit, each with a round-trip flight, a hotel, things to do and one all-in price. Book one, and you pay through Nuitee's card form, one form per leg.
+
+## What's in it
+
+- **Trips built for you.** A short questionnaire, then `POST /api/trips/build` shortlists places from the catalog and prices each one live. The waiting board fills in as prices land.
+- **Editors' picks.** Trips we'd take ourselves, priced live once you pick dates. See [docs/editors-picks.md](docs/editors-picks.md) to add one.
+- **Checkout and booking.** Holds the flight and the hotel, takes payment per leg, then books both. Unpaid holds expire on a 15-minute schedule.
+- **Admin dashboard** (Clerk sign-in, one admin): live supplier search, every booking with its status at Nuitee, the kill switch, the waitlist and the funnel.
 
 ## Stack
 
-- [Next.js](https://nextjs.org) (App Router) + TypeScript
+- [Next.js](https://nextjs.org) 16 (App Router), React 19, TypeScript
 - [Tailwind CSS](https://tailwindcss.com) v4
-- [Clerk](https://clerk.com) for authentication
-- [Drizzle ORM](https://orm.drizzle.team) with PostgreSQL (PGlite locally, no Docker needed)
-- [next-intl](https://next-intl.dev) for i18n (English, French)
-- Vitest, Playwright, and Storybook for testing
+- [Nuitee Connect](https://connect.nuitee.com) (LiteAPI) for flights, hotels and payment
+- [Drizzle ORM](https://orm.drizzle.team) on PostgreSQL ([PGlite](https://pglite.dev) locally, no Docker needed)
+- [Clerk](https://clerk.com) for the admin sign-in
+- [next-intl](https://next-intl.dev) for English and French
+- Vitest, Playwright and Storybook for tests
+- Hosted on [Vercel](https://vercel.com)
 
 ## Getting started
 
@@ -20,25 +31,26 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000.
+Open http://localhost:3000. The local database starts with the dev server.
 
 ## Environment variables
 
 - `.env`: shared, non-secret defaults (committed)
-- `.env.local`: your secrets, such as `CLERK_SECRET_KEY` and `ARCJET_KEY` (not committed)
+- `.env.local`: your secrets (not committed)
 - `.env.production`: production defaults; put production secrets in `.env.production.local`
 
-All variables are validated in `src/libs/Env.ts`.
+Every variable is validated in `src/libs/Env.ts`. The ones you'll set most:
 
-### Nuitee Connect (flights and hotels)
-
-The Suppliers page and `src/libs/NuiteeConnect.ts` call Nuitee Connect (LiteAPI) from the server only.
-
-- `LITEAPI_SANDBOX_KEY`: the sandbox key (`sand_…`) from connect.nuitee.com. Everything runs on it by default.
-- `LITEAPI_PROD_KEY`: the production key (`prod_…`). Used only when `LITEAPI_LIVE=1` is also set.
-- `LITEAPI_LIVE`: set to `1` to search and book live, charged to the card saved on the Nuitee account. With it on and no production key, nothing runs.
-
-To book, pick a flight, a hotel or both in the Suppliers results, then **Review and book**. The review page re-prices the flight and holds the hotel; booking holds both again, books the flight, then the hotel, and saves every booking. **Bookings** lists them, with each one's status at Nuitee and a cancel button. Run `npm run db:migrate` once to create the booking tables.
+| Variable | What it's for |
+| --- | --- |
+| `LITEAPI_SANDBOX_KEY` | Nuitee sandbox key (`sand_…`). Everything runs on it by default |
+| `LITEAPI_PROD_KEY` | Nuitee production key (`prod_…`). Used only with `LITEAPI_LIVE=1` |
+| `LITEAPI_LIVE` | Set to `1` to search and book live. With no production key, nothing runs |
+| `CLERK_SECRET_KEY` | Clerk, for the admin sign-in |
+| `ADMIN_USER_ID` | The Clerk user who can open the dashboard. Unset, nobody can |
+| `SPINTRIP_SUPABASE_URL`, `SPINTRIP_SUPABASE_SECRET_KEY` | SpinTrip's Supabase, for the kill switch, waitlist and funnel |
+| `ARCJET_KEY` | Bot check and rate limit on holds and builds. Skipped when unset |
+| `CRON_SECRET` | Lets Vercel's scheduler call `/api/cron/expire-holds` |
 
 ## Scripts
 
@@ -50,16 +62,19 @@ To book, pick a flight, a hotel or both in the Suppliers results, then **Review 
 | `npm run test` | Unit tests (Vitest) |
 | `npm run test:e2e` | End-to-end tests (Playwright) |
 | `npm run test:sandbox` | Search and prebook (no booking) against the Nuitee sandbox |
-| `npm run test:sandbox:book` | Also book a flight and a hotel in the Nuitee sandbox, then cancel both. Nothing is charged |
+| `npm run test:sandbox:book` | Also book a flight and a hotel in the sandbox, then cancel both. Nothing is charged |
 | `npm run db:generate` | Create a migration after editing `src/models/Schema.ts` |
+| `npm run db:migrate` | Apply migrations |
 | `npm run db:studio` | Browse the database |
 
-## Customizing
+## Where things live
 
-- App name and locales: `src/utils/AppConfig.ts`
-- Layout and theme: `src/templates/BaseTemplate.tsx`
-- Text and translations: `src/locales/`
-- Icons: `public/`
+- Public site: `src/app/[locale]/(marketing)/`
+- Admin dashboard: `src/app/[locale]/(auth)/dashboard/`
+- Trip building, pricing and booking: `src/libs/` (`TripBuilder.ts`, `TripPricing.ts`, `SiteBooking.ts`, `NuiteeConnect.ts`)
+- Destination catalog and editors' picks: `src/data/`
+- Copy and translations: `src/locales/`
+- Plans: `docs/plans/`
 
 ## License
 
