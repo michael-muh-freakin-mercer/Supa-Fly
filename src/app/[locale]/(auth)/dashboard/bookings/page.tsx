@@ -39,6 +39,16 @@ export default async function BookingsPage(props: { params: Promise<{ locale: st
                   >
                     {t('trip_link', { id: trip.id })}
                   </Link>
+                  {trip.createdBy === 'site' && (
+                    <span className="ml-2 rounded bg-slate-100 px-1.5 py-0.5 text-xs font-medium text-slate-600">
+                      {t('site_label')}
+                    </span>
+                  )}
+                  {trip.siteStatus === 'needs_attention' && (
+                    <span className="ml-2 rounded bg-red-100 px-1.5 py-0.5 text-xs font-semibold text-red-700">
+                      {t('needs_attention')}
+                    </span>
+                  )}
                   <span className="block text-xs text-slate-500">
                     {tMode(trip.mode)} · {format.dateTime(trip.createdAt, { dateStyle: 'medium' })}
                   </span>

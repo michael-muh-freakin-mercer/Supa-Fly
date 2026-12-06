@@ -39,6 +39,9 @@ jobs:
           NEXT_PUBLIC_SENTRY_DISABLED: 'true' # Only upload Sentry source maps in deployment
           NEXT_PUBLIC_APP_URL: http://localhost:3008
 
+      - name: Check the client bundle for API keys
+        run: npm run check:keys
+
       - if: matrix.node-version == '24.x' && success()
         name: Cache Next.js build output
         uses: actions/cache/save@v5
@@ -162,6 +165,8 @@ jobs:
           args: sh -c "HOME=/root npm run test:e2e" # Set HOME to /root to avoid Playwright error with Firebox
         env:
           CLERK_SECRET_KEY: ${{ secrets.CLERK_SECRET_KEY }}
+          # The editors' pick and trip build tests price trips in LiteAPI's sandbox.
+          LITEAPI_SANDBOX_KEY: ${{ secrets.LITEAPI_SANDBOX_KEY }}
 
       - name: Fix test results permission # Give permissions to test results needed by Chromatic
         run: |

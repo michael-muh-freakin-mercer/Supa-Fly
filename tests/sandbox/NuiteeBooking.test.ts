@@ -62,13 +62,16 @@ describe.runIf(isSandbox)('Nuitee Connect sandbox booking', () => {
 
   it('books the flight and the hotel on the account card', async () => {
     const nuitee = requireSandbox();
-    const flight = await nuitee.bookFlight(trip.flightPrebookId);
+    const flight = await nuitee.bookFlight(trip.flightPrebookId, {
+      payment: { method: 'ACC_CREDIT_CARD' },
+    });
     trip.flightBookingId = flight.bookingId;
     const hotel = await nuitee.bookHotel({
       prebookId: trip.hotelPrebookId,
       clientReference,
       holder: sandboxTrip.traveler,
       guests: [sandboxTrip.traveler],
+      payment: { method: 'ACC_CREDIT_CARD' },
     });
     trip.hotelBookingId = hotel.bookingId;
 

@@ -15,6 +15,10 @@ export const Env = createEnv({
       .optional(),
     LITEAPI_PROD_KEY: z.string().startsWith('prod_').optional(),
     LITEAPI_LIVE: z.literal('1').optional(),
+    // Vercel sends it as a bearer token with each scheduled call.
+    CRON_SECRET: z.string().min(16).optional(),
+    // Tests only: a JSON file of editors' picks that replaces the empty list.
+    EDITORS_PICKS_FIXTURE: z.string().endsWith('.json').optional(),
   },
   client: {
     NEXT_PUBLIC_APP_URL: z.string().optional(),
@@ -41,6 +45,8 @@ export const Env = createEnv({
     LITEAPI_SANDBOX_KEY: process.env.LITEAPI_SANDBOX_KEY,
     LITEAPI_PROD_KEY: process.env.LITEAPI_PROD_KEY,
     LITEAPI_LIVE: process.env.LITEAPI_LIVE,
+    CRON_SECRET: process.env.CRON_SECRET,
+    EDITORS_PICKS_FIXTURE: process.env.EDITORS_PICKS_FIXTURE,
     NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
     NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY,
     NEXT_PUBLIC_LOGGING_LEVEL: process.env.NEXT_PUBLIC_LOGGING_LEVEL,

@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "schedules": {
+    "expire-holds": {
+      "schedule": "*/15 * * * *",
+      "path": "/api/cron/expire-holds",
+      "requestMethod": "GET"
+    }
+  }
+}

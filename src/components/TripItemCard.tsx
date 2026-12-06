@@ -13,12 +13,15 @@ const CANCEL_TERMS_STYLE = {
 } as const;
 
 const STATUS_COLOR: Record<TripItem['status'], string> = {
+  held: 'text-slate-500',
+  paid: 'text-amber-600',
   booking: 'text-amber-600',
   booked: 'text-emerald-600',
   failed: 'text-red-600',
   unknown: 'text-red-600',
   not_booked: 'text-slate-500',
   cancel_pending: 'text-amber-600',
+  cancelling: 'text-amber-600',
   cancelled: 'text-slate-500',
 };
 

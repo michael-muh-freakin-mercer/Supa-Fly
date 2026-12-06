@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  pickHotelPhoto,
   flightBookingSchema,
   flightCancellationQuoteSchema,
   hotelCancellationSchema,
@@ -305,6 +306,34 @@ describe('NuiteeConnect', () => {
 
     it('returns no offers for an empty search', () => {
       expect(parseFlightOffers({ data: null }).offers).toStrictEqual([]);
+    });
+  });
+
+  describe(pickHotelPhoto, () => {
+    const images = [
+      { url: 'gym.jpg', caption: 'activities & amenities', defaultImage: true },
+      { url: 'room.jpg', caption: 'hotel room' },
+      { url: 'front.jpg', caption: 'building' },
+    ];
+
+    it('keeps the main photo when it shows the hotel', () => {
+      expect(pickHotelPhoto({ mainPhoto: 'room.jpg', images })).toBe('room.jpg');
+    });
+
+    it('swaps a gym main photo for the outside of the hotel', () => {
+      expect(pickHotelPhoto({ mainPhoto: 'gym.jpg', images })).toBe('front.jpg');
+    });
+
+    it('falls back to a room when there is no outside shot', () => {
+      expect(pickHotelPhoto({ mainPhoto: 'gym.jpg', images: images.slice(0, 2) })).toBe('room.jpg');
+    });
+
+    it('keeps the main photo when nothing better is captioned', () => {
+      expect(pickHotelPhoto({ mainPhoto: 'gym.jpg', images: images.slice(0, 1) })).toBe('gym.jpg');
+    });
+
+    it('keeps an uncaptioned main photo', () => {
+      expect(pickHotelPhoto({ mainPhoto: 'plain.jpg', images })).toBe('plain.jpg');
     });
   });
 
