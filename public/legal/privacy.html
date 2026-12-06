@@ -43,7 +43,8 @@
           <li>We collect what it takes to find and book your trip: your answers, your search, and the travelers and contact details on a booking.</li>
           <li>To book, we pass traveler details to <strong>Nuitee</strong> and on to the <strong>airline and hotel</strong>. That is the only reason anyone outside SpinTrip sees them.</li>
           <li>Your card never touches our servers. It goes straight from your browser to <strong>Stripe</strong>, through Nuitee's payment form.</li>
-          <li>No ad trackers, no third-party analytics, no tracking cookies. We do not sell or rent your information to anyone.</li>
+          <li>We count <strong>anonymous page views</strong> with Vercel, our host, without cookies. Do Not Track or Global Privacy Control switches that off.</li>
+          <li>No ad trackers, no tracking cookies. We do not sell or rent your information to anyone.</li>
           <li>Email <a href="mailto:support@spintrip.fly">support@spintrip.fly</a> to see, correct or delete your data.</li>
         </ul>
 
@@ -94,6 +95,15 @@
           state</strong> you gave. We use them only to tell you when SpinTrip opens where you live. Email us to be taken off.
         </p>
 
+        <h3>Page views</h3>
+        <p>
+          To see which pages people use and where they stop, Vercel Web Analytics counts each
+          <strong>page view</strong>: the page's address, the site that sent you, and your country, browser, operating
+          system and device type. It sets no cookies and stores no IP address; to tell visits apart, it uses an anonymous
+          code that resets every day and can't be traced back to you. If your browser sends Do Not Track or Global
+          Privacy Control, nothing is counted at all.
+        </p>
+
         <h3>Support email</h3>
         <p>
           If you write to us, your message and address sit in our mailbox (hosted by Zoho Mail) so we can answer you.
@@ -101,7 +111,7 @@
 
         <h2>What we never collect</h2>
         <ul>
-          <li>No third-party analytics, advertising identifiers, pixels or trackers.</li>
+          <li>No advertising identifiers, pixels or trackers, and no page views tied to your name, email, booking or IP address.</li>
           <li>No card numbers. Stripe holds those.</li>
           <li>No passport numbers or government ID.</li>
           <li>No precise location. Your home airport is the one you pick.</li>
@@ -113,7 +123,7 @@
           <li><strong>Nuitee (LiteAPI)</strong> — our booking partner. Searches, holds and books flights and hotels, and receives the travelers' names, dates of birth, genders and contact details to do it.</li>
           <li><strong>Airlines and hotels</strong> — receive what they need to honor your booking, under their own privacy policies.</li>
           <li><strong>Stripe</strong> — processes your card payment, through Nuitee's payment form.</li>
-          <li><strong>Vercel</strong> — hosts the site and its server.</li>
+          <li><strong>Vercel</strong> — hosts the site and its server, and counts the anonymous page views.</li>
           <li><strong>Neon</strong> — stores your answers, searches and bookings in our database.</li>
           <li><strong>Supabase</strong> — stores the waitlist and the site's own settings.</li>
           <li><strong>Clerk</strong> — runs sign-in for the site.</li>

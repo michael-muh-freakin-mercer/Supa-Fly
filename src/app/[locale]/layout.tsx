@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
+import { SiteAnalytics } from '@/components/SiteAnalytics';
 import { routing } from '@/libs/I18nRouting';
 import '@/styles/global.css';
 
@@ -55,6 +56,7 @@ export default async function RootLayout(props: {
     <html lang={locale}>
       <body>
         <NextIntlClientProvider>{props.children}</NextIntlClientProvider>
+        <SiteAnalytics />
       </body>
     </html>
   );
