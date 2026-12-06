@@ -6,7 +6,7 @@
     <title>Privacy Policy · SpinTrip</title>
     <meta
       name="description"
-      content="What SpinTrip collects (your account, your guardrails, your waitlist state, anonymous counts of how far people get in the demo), what it never does (sell anything, follow you around the web, charge you), and who handles the data along the way."
+      content="What SpinTrip collects to find and book your trip (your answers, your searches, the travelers on a booking), who handles it along the way (our booking partner, the airline and hotel, the card processor), and what it never does (sell it, or follow you around the web)."
     />
     <meta name="theme-color" content="#0E0D0B" />
     <meta name="color-scheme" content="dark" />
@@ -25,14 +25,13 @@
 
       <article class="legal">
         <h1 class="display mt-3 text-[clamp(44px,6vw,64px)] font-bold">Privacy Policy</h1>
-        <p class="data mt-3 text-[13px] tracking-[0.06em] text-faint uppercase">Last updated · November 30, 2026</p>
+        <p class="data mt-3 text-[13px] tracking-[0.06em] text-faint uppercase">Last updated · December 6, 2026</p>
 
         <p>
-          SpinTrip is a surprise-trip app at
-          <a href="https://www.spintrip.fly">spintrip.fly</a>. Today it is a <strong>working prototype</strong>: every flight,
-          hotel, price and booking in it is simulated, and nothing is ever charged. This policy covers the prototype as it
-          runs now. When real bookings open, we will replace it before a cent moves, and the change will be announced here
-          and by email to every account.
+          SpinTrip finds a trip that fits you and books it at
+          <a href="https://www.spintrip.fly">spintrip.fly</a>. The flights and hotels are <strong>real</strong>: we book
+          them with airlines and hotels through our booking partner, Nuitee (LiteAPI), and your card is charged for them.
+          This policy says what we collect to do that, who handles it, and how to get it changed or deleted.
         </p>
         <p>
           Questions, or want your data gone? Email
@@ -41,69 +40,58 @@
 
         <h2>The short version</h2>
         <ul>
-          <li>We collect what the app needs to run: your account, your trip settings, your demo trips, and your waitlist spot if you leave one.</li>
-          <li>We count <strong>how far people get in the demo</strong> under a random ID, with no name, email or IP address attached. Do Not Track or Global Privacy Control switches that off.</li>
+          <li>We collect what it takes to find and book your trip: your answers, your search, and the travelers and contact details on a booking.</li>
+          <li>To book, we pass traveler details to <strong>Nuitee</strong> and on to the <strong>airline and hotel</strong>. That is the only reason anyone outside SpinTrip sees them.</li>
+          <li>Your card never touches our servers. It goes straight from your browser to <strong>Stripe</strong>, through Nuitee's payment form.</li>
           <li>No ad trackers, no third-party analytics, no tracking cookies. We do not sell or rent your information to anyone.</li>
-          <li>Your card never touches our servers. It goes to Stripe, in test mode, and <strong>nothing is charged</strong>.</li>
           <li>Email <a href="mailto:support@spintrip.fly">support@spintrip.fly</a> to see, correct or delete your data.</li>
         </ul>
 
         <h2>What we collect, and why</h2>
 
-        <h3>Your account</h3>
+        <h3>Your answers</h3>
         <p>
-          When you check in, we store your <strong>name, email address and password</strong>. The password is held by our
-          login provider, Supabase, in hashed form; we never see or store it ourselves. We use your account to keep your
-          trips across devices and to send sign-in and security email.
+          The questions at the start ask who's going, your pace, comfort and hotel style, what you're into, places you've
+          been lately or never want to go, flight preferences (longest flight, stops, red-eyes) and any
+          <strong>accessibility needs</strong>. We store the answers under a random profile ID, kept in a cookie on your
+          browser, and use them only to choose and filter trips for you. They are not tied to your name unless you book.
         </p>
 
-        <h3>Your card on file</h3>
+        <h3>Your trip searches</h3>
         <p>
-          If you add a card, the details go <strong>straight from your browser to Stripe</strong>, which runs in test mode.
-          We store only what Stripe hands back: the card's <strong>brand, last four digits, expiry and a customer ID</strong>.
-          We never see, store or transmit your full card number or CVC. Without Stripe configured, the app takes a made-up
-          demo card instead, and we store only the brand, last four and expiry you invented. Either way,
-          <strong>no card is ever charged</strong>: live Stripe keys are refused by the server on purpose.
+          Each search stores your <strong>dates, home airport, number of travelers, budget and occasion</strong>, and the
+          trips we found, so the results are still there when you come back.
         </p>
 
-        <h3>Your trips and guardrails</h3>
+        <h3>Your bookings</h3>
         <p>
-          We store the settings you spin with — <strong>budget, free days, home airport, whether you hold a passport, and
-          your vibe picks</strong> — and each demo trip you book: destination, dates, flights, hotel, plan and price. This
-          exists so your trips are still there when you come back, and so the server can check every booking against your
-          budget before it confirms. Trips you book inside a dare stay in your browser and are not stored on our servers.
+          When you book, we store the <strong>travelers' first and last names</strong> and the
+          <strong>contact email, phone number and US state</strong>, along with the trip: destination, dates, flights,
+          hotel, prices, the airline and hotel confirmation numbers, and any cancellation or refund. We need these to book
+          the trip, to show it on your trip page, to handle cancellations and support, and to keep the accounting and tax
+          records the law requires. The airline also needs each traveler's <strong>date of birth and gender</strong>; we
+          pass those to Nuitee when we hold the flight and do not keep them.
+        </p>
+
+        <h3>Your card</h3>
+        <p>
+          Card details go <strong>straight from your browser to Stripe</strong>, through a payment form drawn by Nuitee.
+          We never see, store or transmit your card number or security code. We keep only the payment's transaction
+          reference, so we can match it to your booking.
+        </p>
+
+        <h3>Cookies</h3>
+        <p>
+          We set two cookies of our own: one remembers the trips this browser booked, so "Your trips" can list them
+          without an account, and one holds your random profile ID. Both last a year, and neither is used to track you
+          anywhere else. Our sign-in provider, Clerk, sets the cookies it needs to run sign-in on the site. We use no
+          advertising or analytics cookies.
         </p>
 
         <h3>The waitlist</h3>
         <p>
-          If you join the real-money pilot waitlist, we store your <strong>email address and US state</strong>. We ask for
-          the state because California, Florida, Washington and Hawaii require seller-of-travel registration before we can
-          sell there, so invites follow the paperwork. We use it only to invite you when real bookings open where you live.
-          No newsletters, no drip campaign.
-        </p>
-
-        <h3>Anonymous usage counts</h3>
-        <p>
-          To learn where people give up, the app and the landing page count a few steps: seeing the landing page,
-          pressing a demo button, opening the app, finishing the guardrails, spinning, the reveal, sending or opening a
-          dare, opening check-in, creating an account and joining the waitlist. Each count carries a
-          <strong>random ID</strong> your browser makes up the first time, the time, and a few details of the step: your
-          guardrails (budget, home airport, passport yes or no, vibe picks, number of free days), the destination and
-          price a spin lands on, which button you pressed, how a dare went out and how many friends were on it, and the
-          name of the site that sent you, never the full address.
-        </p>
-        <p>
-          The counts <strong>never include your name, email, IP address or browser details</strong>, and we don't link the
-          random ID to your account. If your browser sends <strong>Do Not Track</strong> or <strong>Global Privacy
-          Control</strong>, nothing is counted at all. Clearing this site's data gives you a new ID.
-        </p>
-
-        <h3>On your device</h3>
-        <p>
-          The app keeps your session, guardrails, demo trips, sound and haptics settings and the random ID used for the
-          usage counts in your browser's <strong>local storage</strong>, and a service worker caches the app's files so it can open offline. None of this
-          is sent to us beyond the API calls described above, and it all stays on your device until you clear it. The
-          <strong>Reset demo data</strong> switch in Profile wipes the local copy.
+          If you joined the waitlist before real bookings opened, we still hold the <strong>email address and US
+          state</strong> you gave. We use them only to tell you when SpinTrip opens where you live. Email us to be taken off.
         </p>
 
         <h3>Support email</h3>
@@ -113,54 +101,54 @@
 
         <h2>What we never collect</h2>
         <ul>
-          <li>No third-party analytics, and no usage data tied to your name, email, account or IP address.</li>
-          <li>No advertising identifiers, pixels or third-party trackers.</li>
-          <li>No tracking cookies. The only thing resembling one is the login token in local storage that keeps you signed in.</li>
+          <li>No third-party analytics, advertising identifiers, pixels or trackers.</li>
+          <li>No card numbers. Stripe holds those.</li>
+          <li>No passport numbers or government ID.</li>
           <li>No precise location. Your home airport is the one you pick.</li>
-          <li>No passport numbers or government ID. The prototype asks only whether you hold a passport, yes or no.</li>
         </ul>
 
         <h2>Who handles your data</h2>
-        <p>The service runs on a short list of processors, each under its own privacy terms:</p>
+        <p>The service runs on a short list of companies, each under its own privacy terms:</p>
         <ul>
-          <li><strong>Vercel</strong> — hosts the site and the API.</li>
-          <li><strong>Supabase</strong> — stores accounts, trips, the waitlist and the usage counts (Postgres on AWS, us-east-1) and runs login.</li>
-          <li><strong>Resend</strong> — delivers sign-in and security email from hello@spintrip.fly.</li>
-          <li><strong>Stripe</strong> — holds the card on file, in test mode. Nothing is charged.</li>
+          <li><strong>Nuitee (LiteAPI)</strong> — our booking partner. Searches, holds and books flights and hotels, and receives the travelers' names, dates of birth, genders and contact details to do it.</li>
+          <li><strong>Airlines and hotels</strong> — receive what they need to honor your booking, under their own privacy policies.</li>
+          <li><strong>Stripe</strong> — processes your card payment, through Nuitee's payment form.</li>
+          <li><strong>Vercel</strong> — hosts the site and its server.</li>
+          <li><strong>Neon</strong> — stores your answers, searches and bookings in our database.</li>
+          <li><strong>Supabase</strong> — stores the waitlist and the site's own settings.</li>
+          <li><strong>Clerk</strong> — runs sign-in for the site.</li>
           <li><strong>Zoho Mail</strong> — hosts the support mailbox.</li>
         </ul>
         <p>
-          We do not share your information with anyone else, except if the law requires it or to protect the service from
-          abuse. If SpinTrip is ever sold or folded into another company, your data would go with it and we would tell you
-          first.
+          We do not share your information with anyone else, except if the law requires it or to protect the service, our
+          customers or our partners from fraud and abuse. If SpinTrip is ever sold or folded into another company, your
+          data would go with it and we would tell you first.
         </p>
 
         <h2>How long we keep it</h2>
         <p>
-          Accounts, cards on file, trips and waitlist spots are kept until you ask us to delete them. Email
-          <a href="mailto:support@spintrip.fly">support@spintrip.fly</a> from your account address and we will delete the
-          account and everything attached to it, then confirm. Removing your card in Profile takes it off Stripe at once.
-          The usage counts carry no name or email, so we can't find yours from an email address; clear this site's data
-          and your browser starts over with a new ID.
+          Bookings and the records of their payments are kept for as long as we need them for accounting, tax, disputes
+          and chargebacks, then deleted. Your answers and searches are kept until you ask us to delete them. Email
+          <a href="mailto:support@spintrip.fly">support@spintrip.fly</a> with your booking reference or the email you
+          booked with, and we will delete what we can and tell you what the law makes us keep.
         </p>
 
         <h2>How we protect it</h2>
         <p>
-          Everything moves over HTTPS. The database enforces row-level security, so a signed-in traveler can read only
-          their own rows, and only the server can write. No system is bulletproof, but the blast radius here is a list of
-          pretend vacations.
+          Everything moves over HTTPS. Only our server reads or writes the database, and your card never reaches us at
+          all. No system is bulletproof; if we learn of a breach that affects your data, we will tell you.
         </p>
 
         <h2>Children</h2>
         <p>
-          SpinTrip is for people <strong>18 and older</strong>. We do not knowingly collect information from anyone under
-          18, and if we learn we have, we delete it.
+          SpinTrip is for people <strong>18 and older</strong>, and trips are booked for adult travelers only. We do not
+          knowingly collect information from anyone under 18, and if we learn we have, we delete it.
         </p>
 
         <h2>Changes to this policy</h2>
         <p>
-          If we change this policy, the new version goes up at this address with a fresh date above. Anything that makes
-          it materially less protective gets an email to every account before it takes effect.
+          If we change this policy, the new version goes up at this address with a fresh date above. If a change makes it
+          materially less protective, we will email anyone with an upcoming trip before it takes effect.
         </p>
 
         <h2>Contact</h2>
@@ -171,7 +159,7 @@
       </article>
 
       <footer class="mt-16 flex flex-wrap items-center justify-between gap-4 border-t border-rule pt-6 text-[13px] text-faint">
-        <p>SpinTrip · Prototype build. Every spin is simulated and nothing is charged.</p>
+        <p>SpinTrip · Real flights and hotels, booked through Nuitee (LiteAPI).</p>
         <div class="flex items-center gap-5">
           <a href="/legal/terms.html" class="text-dim transition-colors hover:text-paper">Terms &amp; Conditions</a>
           <a href="/" class="text-dim transition-colors hover:text-paper">Back to Terminal 0</a>

@@ -6,7 +6,7 @@
     <title>Terms and Conditions · SpinTrip</title>
     <meta
       name="description"
-      content="The deal for using the SpinTrip prototype: everything is simulated, nothing is booked, no money moves, and the demo stays a demo until we say otherwise."
+      content="The deal for booking with SpinTrip: real flights and hotels booked through Nuitee (LiteAPI), what you pay and when, each leg's own cancellation terms, and what's on you before you fly."
     />
     <meta name="theme-color" content="#0E0D0B" />
     <meta name="color-scheme" content="dark" />
@@ -25,85 +25,71 @@
 
       <article class="legal">
         <h1 class="display mt-3 text-[clamp(44px,6vw,64px)] font-bold">Terms and Conditions</h1>
-        <p class="data mt-3 text-[13px] tracking-[0.06em] text-faint uppercase">Last updated · November 30, 2026</p>
+        <p class="data mt-3 text-[13px] tracking-[0.06em] text-faint uppercase">Last updated · December 6, 2026</p>
 
         <p>
-          These terms are the deal between you and SpinTrip ("we", "us") for using the app and site at
-          <a href="https://www.spintrip.fly">spintrip.fly</a> (the "Service"). By using it, you accept them. If you don't,
-          close the tab: the globe will understand.
+          These terms are the deal between you and SpinTrip ("we", "us") for using the site at
+          <a href="https://www.spintrip.fly">spintrip.fly</a> (the "Service") and for any trip you book through it. By
+          using the Service or booking a trip, you accept them. If you don't, close the tab: the globe will understand.
         </p>
 
-        <h2>1 · The most important term: it's a demo</h2>
+        <h2>1 · What SpinTrip does</h2>
         <p>
-          SpinTrip today is a <strong>prototype</strong>. Every flight, hotel, price, availability check, booking,
-          cancellation and refund in the Service is <strong>simulated</strong>. When you hold the SPIN button, no airline
-          seat is reserved, no hotel room is booked, no confirmation code is real, and no trip exists outside your screen.
+          SpinTrip picks a trip that fits your answers — a round-trip flight and a hotel — and books it for you. The
+          bookings are <strong>real</strong>. We make them through our booking partner, Nuitee (LiteAPI), with the
+          airline and the hotel (the "suppliers"). You see the destination, dates, flights, hotel, price and each leg's
+          cancellation terms before you pay. Nothing is booked or charged until you pay.
         </p>
+        <p>
+          We are a booking service, not an airline or a hotel. The suppliers provide the travel, and their own terms —
+          the airline's conditions of carriage and the hotel's policies — apply to it alongside these. We may earn a
+          commission from the booking.
+        </p>
+
+        <h2>2 · Who may book</h2>
         <ul>
-          <li><strong>Nothing is charged.</strong> Not now, not accidentally, not "for verification". Card storage runs through Stripe in test mode, and the server refuses live payment keys on purpose so that no real charge is technically possible.</li>
-          <li><strong>No travel is provided.</strong> Do not go to an airport on the strength of a SpinTrip screen. You will have a bad time, and it will not be our fault.</li>
-          <li><strong>Prices are estimates from a mock engine</strong>, not quotes. They say nothing about what a real trip would cost.</li>
+          <li>You must be <strong>18 or older</strong> and able to form a binding contract, and every traveler on the booking must be an adult.</li>
+          <li>SpinTrip does not yet sell trips to residents of <strong>California, Florida, Washington or Hawaii</strong>, which require seller-of-travel registration we don't yet hold. If you live in one of them, please don't book.</li>
+          <li>The traveler names you enter must match each traveler's passport or government ID exactly. A wrong name can mean a denied boarding the airline won't refund.</li>
         </ul>
-        <p>
-          When real bookings open, we will publish new terms covering actual purchases, cancellations and refunds before
-          taking a cent, and continuing past that point will mean accepting them. These terms make no promise that real
-          bookings will ever open.
-        </p>
 
-        <h2>2 · Who may use it</h2>
-        <p>
-          You must be <strong>18 or older</strong> and able to form a binding contract. By checking in you confirm both.
-        </p>
+        <h2>3 · Prices and payment</h2>
+        <ul>
+          <li>The price at checkout is the total for the trip, split into the hotel and the flight, in the currency shown. Some hotels add fees you pay at the hotel (such as resort fees or local taxes); those are listed separately at checkout and are not included in what we charge.</li>
+          <li>Your card is <strong>charged twice</strong>: once for the hotel, then once for the flight. Payments are processed by Stripe through Nuitee's payment form.</li>
+          <li>Before you pay, we hold each leg at its price for a limited time. If a hold runs out before you pay, the price or availability can change.</li>
+          <li>Each leg is booked when its payment succeeds and the supplier confirms it. Your trip page shows the confirmation numbers; keep your booking reference.</li>
+          <li>The flight and the hotel are <strong>separate bookings</strong>. If one leg is booked and the other can't be, the booked leg stands under its own terms. Email us and we'll help you cancel it under those terms or find a replacement.</li>
+        </ul>
 
-        <h2>3 · Your account</h2>
-        <p>
-          Check-in takes a name, an email address and a password. Give real information, keep the password to yourself,
-          and tell us at <a href="mailto:support@spintrip.fly">support@spintrip.fly</a> if someone else gets in. What
-          happens under your login is your responsibility. You can walk away any time: sign out in Profile, or email us to
-          delete the account and everything on it.
-        </p>
+        <h2>4 · Cancellations, changes and refunds</h2>
+        <ul>
+          <li>Each leg follows <strong>its supplier's cancellation terms</strong>, shown at checkout and on your trip page. Some legs are refundable until a deadline; some are non-refundable. SpinTrip doesn't add a cancellation policy of its own.</li>
+          <li>To cancel, email <a href="mailto:support@spintrip.fly">support@spintrip.fly</a> with your booking reference. We cancel with the supplier under that leg's terms.</li>
+          <li>Refunds go back to the card you paid with, for the amount the supplier's terms allow. How long they take depends on the supplier and your bank.</li>
+          <li>We can't change names, dates or destinations on a booked trip unless the supplier allows it, and any change fee or fare difference is yours.</li>
+          <li>If a supplier changes or cancels your booking (a schedule change, an overbooked hotel), its own terms decide what you're owed. We'll pass on what we hear and help you get it.</li>
+          <li>If something goes wrong with a charge, email us before disputing it with your bank. Most things are faster to fix that way.</li>
+        </ul>
 
-        <h2>4 · The card on file</h2>
-        <p>
-          Adding a card flips the account from play to live, which changes what the demo says to you and nothing else.
-          Card details go directly to Stripe (test mode); we keep only the brand, last four digits and expiry. You can
-          remove the card in Profile at any time. Because the Service is a demo, a "live" account is still charged
-          <strong>nothing</strong>, ever.
-        </p>
+        <h2>5 · What's on you</h2>
+        <ul>
+          <li><strong>Travel documents.</strong> Passports, visas, health or entry requirements for your destination are your responsibility. Check them before you book.</li>
+          <li><strong>Getting there.</strong> Check-in times, baggage rules and connections are set by the airline. Read them.</li>
+          <li><strong>Contact details.</strong> Give an email and phone number that reach you. Suppliers use them for schedule changes.</li>
+          <li><strong>Travel insurance.</strong> We don't sell it. Consider buying it, especially for non-refundable trips.</li>
+        </ul>
 
-        <h2>5 · Demo bookings and cancellations</h2>
-        <p>
-          The app shows cancellation terms on each demo trip (a 24-hour cancel window on trips leaving 7 or more days out,
-          non-refundable inside that) so the prototype behaves the way the real thing would. Those terms are part of the
-          simulation: canceling a demo trip changes only what your screen shows. No refund exists because no payment does.
-        </p>
-
-        <h2>6 · The waitlist</h2>
-        <p>
-          Joining the real-money pilot waitlist gives us permission to email you when real bookings open in your state.
-          It creates no obligation on either side: we may never open real bookings, may open them state by state in any
-          order, and may drop the list. You can leave it any time by emailing
-          <a href="mailto:support@spintrip.fly">support@spintrip.fly</a>.
-        </p>
-
-        <h2>7 · Dares and shared links</h2>
-        <p>
-          You can build a dare — shared spin terms with a crew — and send the link to your friends. You are responsible
-          for who you send it to. Anyone with the link can see the dare's terms and the crew's first names and home
-          airports, so don't publish it somewhere you wouldn't publish those. Dare trips are simulated like everything
-          else.
-        </p>
-
-        <h2>8 · What you promise not to do</h2>
+        <h2>6 · What you promise not to do</h2>
         <ul>
           <li>Break, probe or overload the Service, its API or its database, or try to read anyone else's data.</li>
           <li>Scrape the destination, airport or pricing data, or pass the Service off as your own.</li>
+          <li>Book with a card you aren't allowed to use, or make bookings you don't intend to keep.</li>
           <li>Use the Service for anything unlawful, or to harass another person.</li>
-          <li>Misrepresent a SpinTrip screen as a real booking, to us, to an airline, or to a border agent. Seriously.</li>
         </ul>
-        <p>Break these and we can cut off your access, with or without warning.</p>
+        <p>Break these and we can cut off your access, and cancel bookings made that way, with or without warning.</p>
 
-        <h2>9 · Intellectual property</h2>
+        <h2>7 · Intellectual property</h2>
         <p>
           The Service — the code, the design, the copy, the SpinTrip name and the globe — belongs to us. These terms give
           you a personal, revocable license to use it, not to own any of it. The photos shown behind the pitch, setup and
@@ -112,36 +98,38 @@
           three.js examples. Those remain their authors' work under their licenses.
         </p>
 
-        <h2>10 · No warranties</h2>
+        <h2>8 · No warranties</h2>
         <p>
-          The Service is provided <strong>"as is" and "as available"</strong>, with no warranties of any kind, express or
-          implied: no promise that it works, that it keeps working, that it is accurate, or that it fits any purpose. It
-          is a demo of an app about booking travel to a destination you don't choose. Calibrate expectations accordingly.
+          We work to get every detail right, but the Service is provided <strong>"as is"</strong> and
+          <strong>"as available"</strong>. Except as these terms say, and to the extent the law allows, we make no
+          warranties, express or implied, about the Service or the suppliers' travel, including that the trip we pick will
+          be to your taste. That's the dare.
         </p>
 
-        <h2>11 · Limitation of liability</h2>
+        <h2>9 · Limitation of liability</h2>
         <p>
+          The suppliers are responsible for the travel they provide, and we are not liable for what they do or fail to do.
           To the maximum extent the law allows, we are not liable for any indirect, incidental, special, consequential or
-          punitive damages, or for lost profits, data or goodwill, arising from your use of the Service. Where liability
-          cannot be excluded, our total liability for any claim is capped at <strong>the amount you have paid us in the
-          twelve months before the claim — which, this being a demo, is zero dollars</strong>. Some states do not allow
-          these limits; there, they apply to the greatest extent permitted.
+          punitive damages, or for lost profits, data or goodwill. Where liability cannot be excluded, our total liability
+          for any claim is capped at <strong>what you paid us for the booking</strong> the claim is about. Some states do
+          not allow these limits; there, they apply to the greatest extent permitted.
         </p>
 
-        <h2>12 · Changes</h2>
+        <h2>10 · Changes</h2>
         <p>
           We can change or retire the Service, and change these terms, at any time. New terms take effect when posted at
-          this address with a fresh date. Keep using the Service after that and you accept them; don't, and stop using it.
+          this address with a fresh date, and apply to bookings made after that. A trip you've already booked stays under
+          the terms you booked it under.
         </p>
 
-        <h2>13 · Governing law</h2>
+        <h2>11 · Governing law</h2>
         <p>
           These terms are governed by the laws of the <strong>Commonwealth of Kentucky</strong>, without regard to
           conflict-of-laws rules, and the state and federal courts there have exclusive jurisdiction over disputes that
           can't be sorted out over email.
         </p>
 
-        <h2>14 · Contact</h2>
+        <h2>12 · Contact</h2>
         <p>
           SpinTrip · <a href="mailto:hello@spintrip.fly">hello@spintrip.fly</a> ·
           <a href="mailto:support@spintrip.fly">support@spintrip.fly</a>
@@ -149,7 +137,7 @@
       </article>
 
       <footer class="mt-16 flex flex-wrap items-center justify-between gap-4 border-t border-rule pt-6 text-[13px] text-faint">
-        <p>SpinTrip · Prototype build. Every spin is simulated and nothing is charged.</p>
+        <p>SpinTrip · Real flights and hotels, booked through Nuitee (LiteAPI).</p>
         <div class="flex items-center gap-5">
           <a href="/legal/privacy.html" class="text-dim transition-colors hover:text-paper">Privacy Policy</a>
           <a href="/" class="text-dim transition-colors hover:text-paper">Back to Terminal 0</a>
