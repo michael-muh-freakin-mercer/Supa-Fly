@@ -187,6 +187,8 @@
     "status_not_booked_note": "Skipped because the flight didn't book.",
     "status_cancel_pending": "Cancellation pending",
     "status_cancel_pending_note": "The airline is still processing the cancellation.",
+    "status_cancelling": "Cancelling",
+    "status_cancelling_note": "The call to cancel at Nuitee didn't finish. Check Nuitee before cancelling again.",
     "status_cancelled": "Cancelled",
     "status_cancelled_note": "Cancelled at Nuitee.",
     "total": "Total",

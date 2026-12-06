@@ -4,8 +4,8 @@ import { getNuitee } from '@/libs/NuiteeConnect';
 import { expireHolds } from '@/libs/SiteBooking';
 
 /**
- * Runs every 10 minutes (`vercel.json`): cancels booked hotels whose flight was never paid, and releases holds nobody
- * paid for. Only Vercel's scheduler, with `CRON_SECRET`, may call it.
+ * Runs every 15 minutes (Vercel Schedule, `vercel.json`): cancels booked hotels whose flight was never paid, and
+ * releases holds nobody paid for. Only Vercel's scheduler, with `CRON_SECRET`, may call it.
  * @param request - The scheduled call.
  * @returns How many trips were cancelled and released.
  */

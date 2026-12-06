@@ -187,6 +187,8 @@
     "status_not_booked_note": "Ignoré car le vol n'a pas été réservé.",
     "status_cancel_pending": "Annulation en cours",
     "status_cancel_pending_note": "La compagnie traite encore l'annulation.",
+    "status_cancelling": "Annulation",
+    "status_cancelling_note": "L'appel d'annulation à Nuitee n'a pas abouti. Vérifiez sur Nuitee avant d'annuler de nouveau.",
     "status_cancelled": "Annulé",
     "status_cancelled_note": "Annulé chez Nuitee.",
     "total": "Total",

@@ -172,6 +172,12 @@ export const holdFlight = async (options: {
       },
       passengers: traveler.travelers.map((person) => ({ ...person, nationality: 'US' })),
     });
+
+    if (!hold.transactionId || !hold.secretKey) {
+      // Without the SDK's ids the traveler can't pay, and the leg must never book on the account card.
+      throw new Error('The flight prebook came back without Payment SDK ids');
+    }
+
     const expiresAt = hold.holdExpiresAt ?? pkg.flight.expiresAt;
     await db.insert(tripBookingItemSchema).values({
       tripId: trip.id,
@@ -205,14 +211,25 @@ export type HotelHoldResult =
   | { outcome: 'none' };
 
 /**
- * Prebooks one hotel offer with the Payment SDK.
+ * Prebooks one hotel offer with the Payment SDK. A prebook without the SDK's ids counts as failed: the traveler
+ * couldn't pay it, and the leg must never book on the account card.
  * @param nuitee - The client.
  * @param offerId - The offer.
- * @returns The hold, or null when the room is gone.
+ * @returns The hold, or null when the room is gone or the hold has no SDK ids.
  */
 const tryHotelHold = async (nuitee: NuiteeClient, offerId: string) => {
   try {
-    return await nuitee.prebookHotel(offerId, { usePaymentSdk: true });
+    const hold = await nuitee.prebookHotel(offerId, { usePaymentSdk: true });
+
+    if (!hold.transactionId || !hold.secretKey) {
+      logger.error('Site hotel hold came back without Payment SDK ids, trying the next hotel', {
+        prebookId: hold.prebookId,
+      });
+
+      return null;
+    }
+
+    return hold;
   } catch (error) {
     logger.info('Site hotel hold failed, trying the next hotel', { error: describeError(error) });
 
@@ -405,12 +422,38 @@ const claimLeg = async (itemId: number) => {
 };
 
 /**
+ * Fails a claimed leg that has no Payment SDK transaction, without calling Nuitee: a site leg never books on the
+ * account card.
+ * @param tripId - The trip.
+ * @param item - The leg.
+ */
+const failWithoutTransaction = async (tripId: number, item: SiteItem) => {
+  logger.error('Site leg has no Payment SDK transaction, so it was not booked', {
+    tripId,
+    leg: item.kind,
+  });
+  await updateItem(item.id, {
+    status: 'failed',
+    error: 'No Payment SDK transaction to book with',
+    secretKey: null,
+  });
+};
+
+/**
  * Books a claimed hotel leg on the traveler's SDK transaction. On a timeout it looks the booking up by the trip's
  * reference before calling it `unknown`.
  * @param nuitee - The client.
  * @param trip - The trip, with its hotel leg.
  */
 const sendHotelBooking = async (nuitee: NuiteeClient, trip: SiteTrip & { hotel: SiteItem }) => {
+  const { transactionId } = trip.hotel;
+
+  if (!transactionId) {
+    await failWithoutTransaction(trip.id, trip.hotel);
+
+    return;
+  }
+
   const [lead] = trip.contact.travelers;
   const holder = {
     firstName: lead?.firstName ?? '',
@@ -424,7 +467,7 @@ const sendHotelBooking = async (nuitee: NuiteeClient, trip: SiteTrip & { hotel: 
       clientReference: trip.reference,
       holder,
       guests: [holder],
-      transactionId: trip.hotel.transactionId ?? undefined,
+      payment: { method: 'TRANSACTION_ID', transactionId },
     });
     await updateItem(trip.hotel.id, {
       status: 'booked',
@@ -470,9 +513,17 @@ const sendHotelBooking = async (nuitee: NuiteeClient, trip: SiteTrip & { hotel: 
  * @param trip - The trip, with its flight leg.
  */
 const sendFlightBooking = async (nuitee: NuiteeClient, trip: SiteTrip & { flight: SiteItem }) => {
+  const { transactionId } = trip.flight;
+
+  if (!transactionId) {
+    await failWithoutTransaction(trip.id, trip.flight);
+
+    return;
+  }
+
   try {
     const booking = await nuitee.bookFlight(trip.flight.prebookId, {
-      transactionId: trip.flight.transactionId ?? undefined,
+      payment: { method: 'TRANSACTION_ID', transactionId },
       sessionId: trip.details.sessionId,
     });
     await updateItem(trip.flight.id, {
@@ -629,8 +680,23 @@ export const bookLeg = async (options: {
 };
 
 /**
+ * Moves a booked hotel to `cancelling`, so only one run cancels it: scheduled runs can repeat or overlap.
+ * @param itemId - The hotel leg.
+ * @returns True when this run claimed it.
+ */
+const claimCancel = async (itemId: number) => {
+  const claimed = await db
+    .update(tripBookingItemSchema)
+    .set({ status: 'cancelling' })
+    .where(and(eq(tripBookingItemSchema.id, itemId), eq(tripBookingItemSchema.status, 'booked')))
+    .returning({ id: tripBookingItemSchema.id });
+
+  return claimed.length > 0;
+};
+
+/**
  * Cancels a site trip's booked hotel when its flight was never paid and the flight hold lapsed or 30 minutes passed
- * since the hotel was paid, whichever comes first.
+ * since the hotel was paid, whichever comes first. Safe to run twice: only the run that claims the hotel cancels it.
  * @param nuitee - The client.
  * @param options - The trip's reference and the time to judge by.
  * @returns True when the trip was cancelled.
@@ -654,7 +720,17 @@ const expireUnpaidFlight = async (
     return false;
   }
 
+  if (!(await claimCancel(hotel.id))) {
+    return false;
+  }
+
   const done = await cancelHotelLeg(nuitee, hotel);
+
+  if (!done) {
+    // Nuitee didn't cancel it, so it stays booked for an admin to look at.
+    await updateItem(hotel.id, { status: 'booked' });
+  }
+
   await updateItem(flight.id, { status: 'not_booked', secretKey: null });
   await setTripStatus(trip.id, done ? 'cancelled' : 'needs_attention');
 
@@ -662,7 +738,8 @@ const expireUnpaidFlight = async (
 };
 
 /**
- * Cleans up site trips nobody finished, every 10 minutes. A booked hotel whose flight was never paid is cancelled.
+ * Cleans up site trips nobody finished, every 15 minutes (Vercel Schedule). A booked hotel whose flight was never
+ * paid is cancelled.
  * Holds nobody paid for are released after an hour, and their secrets cleared.
  * @param nuitee - The client.
  * @param now - The time to judge by.

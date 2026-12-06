@@ -5,10 +5,13 @@ import { priceRose, toCents } from '@/utils/TripBooking';
 import type { TripBooking } from '@/validations/TripBookingValidation';
 import { db } from './DB';
 import { logger } from './Logger';
-import type { NuiteeClient } from './NuiteeConnect';
+import type { BookingPayment, NuiteeClient } from './NuiteeConnect';
 
 export type TripItem = typeof tripBookingItemSchema.$inferSelect;
 type ItemUpdate = Partial<typeof tripBookingItemSchema.$inferInsert>;
+
+// The admin's bookings charge the card saved on the Nuitee account (SpinTrip docs/DECISIONS.md, D-001).
+const ACCOUNT_CARD: BookingPayment = { method: 'ACC_CREDIT_CARD' };
 
 export type BookTripResult =
   | { outcome: 'booked'; tripId: number }
@@ -147,7 +150,7 @@ const bookFlightItem = async (
   options: { itemId: number; prebookId: string },
 ) => {
   try {
-    const booking = await nuitee.bookFlight(options.prebookId);
+    const booking = await nuitee.bookFlight(options.prebookId, { payment: ACCOUNT_CARD });
     await updateItem(options.itemId, {
       status: 'booked',
       bookingId: booking.bookingId,
@@ -188,6 +191,7 @@ const bookHotelItem = async (
       clientReference: options.reference,
       holder: options.holder,
       guests: [options.holder],
+      payment: ACCOUNT_CARD,
     });
     await updateItem(options.itemId, {
       status: 'booked',
