@@ -12,7 +12,7 @@ test.describe('Sanity', () => {
     test('displays the home page with its trip builder', async ({ page }) => {
       await page.goto('/');
 
-      await expect(page.getByRole('heading', { name: /Someday is\s*canceled/iu })).toBeVisible();
+      await expect(page.getByRole('heading', { name: /You’re\s*going/iu })).toBeVisible();
       await expect(page.getByRole('link', { name: 'Build my trip' })).toBeVisible();
     });
 

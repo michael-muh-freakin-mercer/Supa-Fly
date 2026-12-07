@@ -7,7 +7,7 @@
  * @param props.className - Extra classes.
  * @returns The stroke.
  */
-export const Underline = (props: { className?: string }) => (
+const Underline = (props: { className?: string }) => (
   <svg
     className={`ink inset-x-0 -bottom-[0.22em] h-[0.3em] w-full ${props.className ?? ''}`}
     viewBox="0 0 100 12"

@@ -39,7 +39,7 @@ One pull request each, in Supa Fly, from `feat/spintrip-site`.
 
 - v1's tokens, fonts, wordmark, split-flap board, sticker and marker scrawl move into the `(marketing)` group.
 - Every marketing page takes them: home, picks, trip, checkout, your trips, profile. The admin keeps its own look.
-- The home page is v1's landing: the spin hero, the departures board, the excuse shredder and the budget dial. Prices on the board come from real builds, not samples.
+- The home page is v1's landing: the spin hero, the departures board and the budget dial. The excuse shredder was cut on 2026-12-06 (v1's D-042). Prices on the board come from real builds, not samples.
 - Cut: the dare section (groups are "Not now"), the waitlist as the goal, the 10% fee and the 24-hour cancel. The deal section shows the real deal.
 - Checked at 1262×589 and on a mid-range phone. The globe still loads after the page is interactive.
 
