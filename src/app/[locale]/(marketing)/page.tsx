@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { BudgetDial } from '@/components/home/BudgetDial';
 import { DepartureHero } from '@/components/home/DepartureHero';
-import { ExcuseShredder } from '@/components/home/ExcuseShredder';
 import { PickCard } from '@/components/site/PickCard';
 import { DESTINATIONS } from '@/data/Destinations';
 import { getEditorsPicks } from '@/data/EditorsPicks';
@@ -96,7 +95,6 @@ export default async function IndexPage(props: IndexPageProps) {
         />
       </section>
 
-      <ExcuseShredder />
       <BudgetDial />
 
       <section aria-labelledby="picks-title" className="py-20">
