@@ -1,6 +1,5 @@
 {
   "BaseTemplate": {
-    "description": "Build fast. Ship faster.",
     "footer_text": "© {year} {name}. All rights reserved.",
     "main_navigation_label": "Main navigation"
   },
@@ -11,7 +10,7 @@
   "DashboardLayout": {
     "meta_title": "Dashboard",
     "meta_description": "Manage your account from the dashboard.",
-    "dashboard_link": "Dashboard",
+    "dashboard_link": "Overview",
     "user_profile_link": "Manage your account",
     "sign_out": "Sign out",
     "suppliers_link": "Suppliers",
@@ -31,14 +30,11 @@
   },
   "WaitlistPanel": {
     "title": "Waitlist",
-    "total": "Total sign-ups",
-    "last_7_days": "Last 7 days",
-    "states": "States",
+    "total": "Sign-ups",
+    "last_7_days": "{count} in the last 7 days",
     "per_day_title": "Sign-ups per day, last 14 days (UTC)",
-    "top_states_title": "Top states",
-    "state_column": "State",
-    "count_column": "Sign-ups",
-    "empty": "No sign-ups yet."
+    "empty": "No sign-ups yet.",
+    "other": "Other"
   },
   "FunnelPanel": {
     "title": "Funnel, last {days} days",
@@ -818,5 +814,23 @@
     "raise_line": "Raise the budget or widen your dates.",
     "slider_label": "New budget",
     "cta": "Try it"
+  },
+  "SalesPanel": {
+    "title": "Booked sales · {mode}",
+    "range_label": "Period",
+    "range_week": "Week",
+    "range_month": "Month",
+    "range_quarter": "Quarter",
+    "summary": "Last {days} days · {commission} commission",
+    "booked_series": "Booked",
+    "commission_series": "Commission",
+    "chart_label": "Booked sales per day"
+  },
+  "TripsPanel": {
+    "title": "Trips",
+    "site": "Site",
+    "hub": "Hub",
+    "empty": "No booked trips yet.",
+    "dot_label": "Trip {id}, {date}: {total}, {commission} commission"
   }
 }

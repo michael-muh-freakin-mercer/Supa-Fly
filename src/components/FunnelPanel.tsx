@@ -1,14 +1,14 @@
 import { getFormatter, getTranslations } from 'next-intl/server';
-import { getFunnelEvents } from '@/libs/SpinTrip';
-import type { FunnelStep } from '@/utils/SpinTripStats';
-import { countFunnelVisitors } from '@/utils/SpinTripStats';
+import { DashboardCard } from '@/components/dashboard/DashboardCard';
+import type { countFunnelVisitors, FunnelStep } from '@/utils/SpinTripStats';
 
-const DAYS = 30;
-
-export const FunnelPanel = async () => {
+export const FunnelPanel = async (props: {
+  steps: ReturnType<typeof countFunnelVisitors>;
+  days: number;
+  className?: string;
+}) => {
   const t = await getTranslations('FunnelPanel');
   const format = await getFormatter();
-  const steps = countFunnelVisitors(await getFunnelEvents(DAYS));
 
   const labels: Record<FunnelStep, string> = {
     landing_view: t('step_landing_view'),
@@ -21,44 +21,41 @@ export const FunnelPanel = async () => {
   };
 
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-6">
-      <h3 className="text-xl font-bold text-slate-900">{t('title', { days: DAYS })}</h3>
-      <p className="text-sm text-slate-500">{t('description')}</p>
+    <DashboardCard title={t('title', { days: props.days })} className={props.className}>
+      <p className="mt-1 text-xs text-zinc-500">{t('description')}</p>
 
-      <table className="mt-4 w-full text-left text-sm">
-        <thead className="text-slate-500">
+      <table className="mt-3 w-full text-left text-sm">
+        <thead className="sr-only">
           <tr>
-            <th className="py-1 font-medium">{t('step_column')}</th>
-            <th className="py-1 text-right font-medium">{t('visitors_column')}</th>
-            <th className="w-2/5 py-1 pl-4 font-medium">{t('share_column')}</th>
+            <th>{t('step_column')}</th>
+            <th>{t('visitors_column')}</th>
+            <th colSpan={2}>{t('share_column')}</th>
           </tr>
         </thead>
         <tbody>
-          {steps.map((step) => (
-            <tr key={step.step} className="border-t border-slate-100">
-              <td className="py-2">{labels[step.step]}</td>
-              <td className="py-2 text-right">{format.number(step.visitors)}</td>
-              <td className="py-2 pl-4">
-                {step.shareOfLanding === null ? (
-                  <span className="text-slate-400">–</span>
-                ) : (
-                  <div className="flex items-center gap-2">
-                    <span className="h-2 flex-1 rounded bg-slate-100">
-                      <span
-                        className="block h-2 rounded bg-indigo-500"
-                        style={{ width: `${Math.min(step.shareOfLanding, 1) * 100}%` }}
-                      />
-                    </span>
-                    <span className="w-12 text-right">
-                      {format.number(step.shareOfLanding, { style: 'percent' })}
-                    </span>
-                  </div>
-                )}
+          {props.steps.map((step) => (
+            <tr key={step.step}>
+              <td className="py-1.5 pr-3 text-zinc-300">{labels[step.step]}</td>
+              <td className="py-1.5 pr-3 text-right tabular-nums">
+                {format.number(step.visitors)}
+              </td>
+              <td className="w-1/2 py-1.5" aria-hidden="true">
+                <span className="block h-4 overflow-hidden rounded-full bg-[repeating-linear-gradient(60deg,rgb(255_255_255/0.12)_0_1px,transparent_1px_6px)]">
+                  <span
+                    className="block h-full rounded-full bg-[#8b6cf0]"
+                    style={{ width: `${Math.min(step.shareOfLanding ?? 0, 1) * 100}%` }}
+                  />
+                </span>
+              </td>
+              <td className="w-14 py-1.5 text-right text-xs text-zinc-400 tabular-nums">
+                {step.shareOfLanding === null
+                  ? '–'
+                  : format.number(step.shareOfLanding, { style: 'percent' })}
               </td>
             </tr>
           ))}
         </tbody>
       </table>
-    </section>
+    </DashboardCard>
   );
 };

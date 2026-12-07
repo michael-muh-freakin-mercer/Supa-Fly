@@ -1,9 +1,12 @@
 import { SignOutButton } from '@clerk/nextjs';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { Sora } from 'next/font/google';
+import { DashboardNavLink } from '@/components/dashboard/DashboardNavLink';
 import { LocaleSwitcher } from '@/components/LocaleSwitcher';
-import { Link } from '@/libs/I18nNavigation';
 import { BaseTemplate } from '@/templates/BaseTemplate';
+
+const sora = Sora({ subsets: ['latin'] });
 
 type DashboardLayoutProps = {
   children: React.ReactNode;
@@ -32,57 +35,44 @@ export default async function DashboardLayout(props: DashboardLayoutProps) {
   });
 
   return (
-    <BaseTemplate
-      leftNav={
-        <>
-          <li>
-            <Link href="/dashboard/" className="border-none text-gray-700 hover:text-gray-900">
-              {t('dashboard_link')}
-            </Link>
-          </li>
-          <li>
-            <Link
-              href="/dashboard/suppliers/"
-              className="border-none text-gray-700 hover:text-gray-900"
-            >
-              {t('suppliers_link')}
-            </Link>
-          </li>
-          <li>
-            <Link
-              href="/dashboard/bookings/"
-              className="border-none text-gray-700 hover:text-gray-900"
-            >
-              {t('bookings_link')}
-            </Link>
-          </li>
-          <li>
-            <Link
-              href="/dashboard/user-profile/"
-              className="border-none text-gray-700 hover:text-gray-900"
-            >
-              {t('user_profile_link')}
-            </Link>
-          </li>
-        </>
-      }
-      rightNav={
-        <>
-          <li>
-            <SignOutButton>
-              <button className="border-none text-gray-700 hover:text-gray-900" type="button">
-                {t('sign_out')}
-              </button>
-            </SignOutButton>
-          </li>
+    <div className={sora.className}>
+      <BaseTemplate
+        leftNav={
+          <>
+            <li>
+              <DashboardNavLink href="/dashboard">{t('dashboard_link')}</DashboardNavLink>
+            </li>
+            <li>
+              <DashboardNavLink href="/dashboard/suppliers">{t('suppliers_link')}</DashboardNavLink>
+            </li>
+            <li>
+              <DashboardNavLink href="/dashboard/bookings">{t('bookings_link')}</DashboardNavLink>
+            </li>
+            <li>
+              <DashboardNavLink href="/dashboard/user-profile">
+                {t('user_profile_link')}
+              </DashboardNavLink>
+            </li>
+          </>
+        }
+        rightNav={
+          <>
+            <li>
+              <SignOutButton>
+                <button className="hover:text-white" type="button">
+                  {t('sign_out')}
+                </button>
+              </SignOutButton>
+            </li>
 
-          <li>
-            <LocaleSwitcher />
-          </li>
-        </>
-      }
-    >
-      {props.children}
-    </BaseTemplate>
+            <li>
+              <LocaleSwitcher className="rounded-full border border-white/10 bg-[#121214] px-2 py-1" />
+            </li>
+          </>
+        }
+      >
+        {props.children}
+      </BaseTemplate>
+    </div>
   );
 }

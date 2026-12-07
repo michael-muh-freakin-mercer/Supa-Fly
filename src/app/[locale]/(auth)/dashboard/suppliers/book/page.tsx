@@ -84,7 +84,7 @@ export default async function BookTripPage(props: {
   const selection = TripSelectionValidation.safeParse(await props.searchParams);
   const nuitee = getNuitee();
   const backLink = (
-    <Link href="/dashboard/suppliers/" className="text-indigo-600 hover:text-indigo-800">
+    <Link href="/dashboard/suppliers/" className="text-violet-400 hover:text-violet-300">
       {t('back_link')}
     </Link>
   );
