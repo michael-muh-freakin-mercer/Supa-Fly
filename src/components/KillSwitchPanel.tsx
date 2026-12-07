@@ -1,7 +1,9 @@
 import { getFormatter, getTranslations } from 'next-intl/server';
 import { revalidatePath } from 'next/cache';
+import { DashboardCard } from '@/components/dashboard/DashboardCard';
 import { requireAdmin } from '@/libs/Admin';
-import { getKillSwitch, setKillSwitch } from '@/libs/SpinTrip';
+import { setKillSwitch } from '@/libs/SpinTrip';
+import type { getKillSwitch } from '@/libs/SpinTrip';
 
 /**
  * Pauses or resumes SpinTrip bookings from the submitted form.
@@ -15,24 +17,28 @@ const updateKillSwitch = async (formData: FormData) => {
   revalidatePath('/[locale]/dashboard', 'page');
 };
 
-export const KillSwitchPanel = async () => {
+export const KillSwitchPanel = async (props: {
+  killSwitch: Awaited<ReturnType<typeof getKillSwitch>>;
+  className?: string;
+}) => {
   const t = await getTranslations('KillSwitchPanel');
   const format = await getFormatter();
-  const killSwitch = await getKillSwitch();
+  const { killSwitch } = props;
 
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-6">
-      <h3 className="text-xl font-bold text-slate-900">{t('title')}</h3>
-
+    <DashboardCard
+      title={t('title')}
+      className={`bg-[radial-gradient(circle,rgb(184_153_31/0.35)_1px,transparent_1.5px)] bg-size-[10px_10px] ${props.className ?? ''}`}
+    >
       {killSwitch ? (
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-1 flex-col justify-end gap-3 pt-10">
           <div>
             <p
-              className={`text-lg font-semibold ${killSwitch.enabled ? 'text-red-600' : 'text-emerald-600'}`}
+              className={`text-2xl font-light ${killSwitch.enabled ? 'text-red-400' : 'text-emerald-400'}`}
             >
               {killSwitch.enabled ? t('paused') : t('running')}
             </p>
-            <p className="text-sm text-slate-500">
+            <p className="mt-1 text-xs text-zinc-400">
               {t('updated_at', {
                 date: format.dateTime(new Date(killSwitch.updated_at), {
                   dateStyle: 'medium',
@@ -46,15 +52,15 @@ export const KillSwitchPanel = async () => {
             <input type="hidden" name="paused" value={killSwitch.enabled ? 'false' : 'true'} />
             <button
               type="submit"
-              className={`rounded-lg px-4 py-2 font-semibold text-white ${killSwitch.enabled ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-red-600 hover:bg-red-700'}`}
+              className="rounded-full border border-white/10 bg-zinc-900 px-4 py-2 text-sm hover:bg-zinc-800"
             >
-              {killSwitch.enabled ? t('resume_button') : t('pause_button')}
+              {killSwitch.enabled ? t('resume_button') : t('pause_button')} ↗
             </button>
           </form>
         </div>
       ) : (
-        <p className="mt-4 text-slate-500">{t('missing')}</p>
+        <p className="mt-4 text-sm text-zinc-400">{t('missing')}</p>
       )}
-    </section>
+    </DashboardCard>
   );
 };

@@ -1,6 +1,5 @@
 {
   "BaseTemplate": {
-    "description": "Construisez vite. Livrez plus vite.",
     "footer_text": "© {year} {name}. Tous droits réservés.",
     "main_navigation_label": "Navigation principale"
   },
@@ -11,7 +10,7 @@
   "DashboardLayout": {
     "meta_title": "Tableau de bord",
     "meta_description": "Gérez votre compte depuis le tableau de bord.",
-    "dashboard_link": "Tableau de bord",
+    "dashboard_link": "Vue d'ensemble",
     "user_profile_link": "Gérer votre compte",
     "sign_out": "Se déconnecter",
     "suppliers_link": "Fournisseurs",
@@ -32,13 +31,10 @@
   "WaitlistPanel": {
     "title": "Liste d'attente",
     "total": "Inscriptions",
-    "last_7_days": "7 derniers jours",
-    "states": "États",
+    "last_7_days": "{count} ces 7 derniers jours",
     "per_day_title": "Inscriptions par jour, 14 derniers jours (UTC)",
-    "top_states_title": "Principaux États",
-    "state_column": "État",
-    "count_column": "Inscriptions",
-    "empty": "Aucune inscription pour l'instant."
+    "empty": "Aucune inscription pour l'instant.",
+    "other": "Autres"
   },
   "FunnelPanel": {
     "title": "Entonnoir, {days} derniers jours",
@@ -818,5 +814,23 @@
     "raise_line": "Raise the budget or widen your dates.",
     "slider_label": "New budget",
     "cta": "Try it"
+  },
+  "SalesPanel": {
+    "title": "Ventes réservées · {mode}",
+    "range_label": "Période",
+    "range_week": "Semaine",
+    "range_month": "Mois",
+    "range_quarter": "Trimestre",
+    "summary": "{days} derniers jours · {commission} de commission",
+    "booked_series": "Réservé",
+    "commission_series": "Commission",
+    "chart_label": "Ventes réservées par jour"
+  },
+  "TripsPanel": {
+    "title": "Voyages",
+    "site": "Site",
+    "hub": "Hub",
+    "empty": "Aucun voyage réservé.",
+    "dot_label": "Voyage {id}, {date} : {total}, {commission} de commission"
   }
 }

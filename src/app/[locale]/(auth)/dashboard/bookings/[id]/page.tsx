@@ -26,7 +26,7 @@ export default async function BookingPage(props: {
 
   return (
     <div className="space-y-6 py-8">
-      <Link href="/dashboard/bookings/" className="text-indigo-600 hover:text-indigo-800">
+      <Link href="/dashboard/bookings/" className="text-violet-300 hover:text-violet-200">
         {t('back_link')}
       </Link>
       <section className="rounded-xl border border-slate-200 bg-white p-6">
