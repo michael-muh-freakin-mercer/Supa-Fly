@@ -15,9 +15,9 @@ export const SiteMenu = (props: {
     <button
       type="button"
       popoverTarget={MENU_ID}
-      className="site-menu-button flex min-h-12 items-center gap-2 px-3 font-display text-lg font-semibold tracking-wide uppercase hover:text-spin"
+      className="site-menu-button flex min-h-12 items-center gap-2 px-3 hover:text-spin"
     >
-      {props.button}
+      <span className="sr-only">{props.button}</span>
       <svg
         aria-hidden="true"
         viewBox="0 0 12 8"
