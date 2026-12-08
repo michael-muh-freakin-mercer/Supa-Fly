@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { InkDivider } from '@/components/board/InkDivider';
 import { BudgetDial } from '@/components/home/BudgetDial';
 import { DepartureHero } from '@/components/home/DepartureHero';
 import { PickCard } from '@/components/site/PickCard';
@@ -95,7 +96,9 @@ export default async function IndexPage(props: IndexPageProps) {
         />
       </section>
 
+      <InkDivider />
       <BudgetDial />
+      <InkDivider />
 
       <section aria-labelledby="picks-title" className="py-20">
         <p className="field-label text-spin">{t('picks_title')}</p>
