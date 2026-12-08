@@ -19,6 +19,8 @@ export const Env = createEnv({
     CRON_SECRET: z.string().min(16).optional(),
     // Tests only: a JSON file of editors' picks that replaces the empty list.
     EDITORS_PICKS_FIXTURE: z.string().endsWith('.json').optional(),
+    // The design tab's fine-grained token, for this repository only.
+    STUDIO_GITHUB_TOKEN: z.string().startsWith('github_pat_').optional(),
   },
   client: {
     NEXT_PUBLIC_APP_URL: z.string().optional(),
@@ -47,6 +49,7 @@ export const Env = createEnv({
     LITEAPI_LIVE: process.env.LITEAPI_LIVE,
     CRON_SECRET: process.env.CRON_SECRET,
     EDITORS_PICKS_FIXTURE: process.env.EDITORS_PICKS_FIXTURE,
+    STUDIO_GITHUB_TOKEN: process.env.STUDIO_GITHUB_TOKEN,
     NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
     NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY,
     NEXT_PUBLIC_LOGGING_LEVEL: process.env.NEXT_PUBLIC_LOGGING_LEVEL,

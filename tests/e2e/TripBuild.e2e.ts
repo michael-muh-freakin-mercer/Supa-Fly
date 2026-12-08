@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
+import { escapeRegExp, t } from './Copy';
 
 /**
  * Formats the date a number of days from today, as a date input takes it.
@@ -26,26 +27,36 @@ const tap = async (page: Page, answer: string | RegExp, next: string) => {
  */
 const answerQuestionnaire = async (page: Page) => {
   await page.goto('/start');
-  await page.getByRole('link', { name: "Let's go" }).click();
-  await tap(page, 'Just me', 'start/pace');
-  await tap(page, 'Some plans, lots of room.', 'start/clock');
-  await tap(page, 'Early bird. First flight out? Fine.', 'start/comfort');
-  await tap(page, /^Easy/u, 'start/hotelStyle');
-  await tap(page, 'Clean bed, hot shower. Done.', 'start/interests');
+  await page.getByRole('link', { name: t('StartPage.start_cta') }).click();
+  await tap(page, t('Questionnaire.party_solo'), 'start/pace');
+  await tap(page, t('Questionnaire.pace_balanced'), 'start/clock');
+  await tap(page, t('Questionnaire.clock_early_bird'), 'start/comfort');
+  await tap(
+    page,
+    new RegExp(`^${escapeRegExp(t('Questionnaire.comfort_easy'))}`, 'u'),
+    'start/hotelStyle',
+  );
+  await tap(page, t('Questionnaire.hotelStyle_any'), 'start/interests');
 
-  for (const tag of ['Food', 'Live music', 'Nightlife', 'Hiking', 'Museums']) {
+  for (const tag of [
+    'tag_food',
+    'tag_live_music',
+    'tag_nightlife',
+    'tag_hiking',
+    'tag_museums',
+  ] as const) {
     // oxlint-disable-next-line no-await-in-loop
-    await page.getByLabel(tag, { exact: true }).check();
+    await page.getByLabel(t(`Questionnaire.${tag}`), { exact: true }).check();
   }
 
-  await tap(page, 'Next', 'start/mustHaves');
-  await page.getByLabel('Food', { exact: true }).check();
-  await tap(page, 'Next', 'start/places');
-  await tap(page, 'Next', 'start/maxFlightHours');
-  await tap(page, '6 hours or more', 'start/stops');
-  await tap(page, "One stop's fine", 'start/redEyes');
-  await tap(page, 'Fine by me', 'start/accessibility');
-  await tap(page, 'Next', 'trip/new');
+  await tap(page, t('Questionnaire.next'), 'start/mustHaves');
+  await page.getByLabel(t('Questionnaire.tag_food'), { exact: true }).check();
+  await tap(page, t('Questionnaire.next'), 'start/places');
+  await tap(page, t('Questionnaire.next'), 'start/maxFlightHours');
+  await tap(page, t('Questionnaire.maxFlightHours_6'), 'start/stops');
+  await tap(page, t('Questionnaire.stops_one_stop'), 'start/redEyes');
+  await tap(page, t('Questionnaire.redEyes_yes'), 'start/accessibility');
+  await tap(page, t('Questionnaire.next'), 'trip/new');
 };
 
 // The whole first half of a booking, live in the Nuitee sandbox: questions, a build, one of its trips, the traveler's
@@ -57,27 +68,30 @@ test.describe('Trips built for you', () => {
     test.setTimeout(300_000);
     await answerQuestionnaire(page);
 
-    await page.getByLabel('Leave on').fill(daysFromNow(30));
-    await page.getByLabel('Come back on').fill(daysFromNow(33));
-    await page.getByLabel('Flying from').selectOption('BNA');
-    await page.getByLabel('All-in budget').fill('3000');
-    await page.getByRole('button', { name: 'Build my trips' }).click();
-    await expect(page.getByRole('link', { name: 'See this trip' }).first()).toBeVisible({
+    await page.getByLabel(t('TripRequestForm.checkin')).fill(daysFromNow(30));
+    await page.getByLabel(t('TripRequestForm.checkout')).fill(daysFromNow(33));
+    await page.getByLabel(t('TripRequestForm.origin')).selectOption('BNA');
+    await page.getByLabel(t('TripRequestForm.budget')).fill('3000');
+    await page.getByRole('button', { name: t('TripRequestForm.submit') }).click();
+    await expect(page.getByRole('link', { name: t('BuiltTripCard.cta') }).first()).toBeVisible({
       timeout: 120_000,
     });
 
-    await page.getByRole('link', { name: 'See this trip' }).first().click();
-    await page.getByLabel('First name').fill('Avery');
-    await page.getByLabel('Last name').fill('Lindqvist');
-    await page.getByLabel('Date of birth').fill('1990-04-12');
-    await page.getByLabel('Gender, as on your ID').selectOption('F');
-    await page.getByLabel('Email').fill('sandbox@spintrip.fly');
-    await page.getByLabel('Mobile number').fill('615 555 0123');
-    await page.getByLabel('State you live in').selectOption('TN');
-    await page.getByRole('button', { name: 'Hold my trip' }).click();
+    await page
+      .getByRole('link', { name: t('BuiltTripCard.cta') })
+      .first()
+      .click();
+    await page.getByLabel(t('TravelerForm.first_name')).fill('Avery');
+    await page.getByLabel(t('TravelerForm.last_name')).fill('Lindqvist');
+    await page.getByLabel(t('TravelerForm.birthday')).fill('1990-04-12');
+    await page.getByLabel(t('TravelerForm.gender')).selectOption('F');
+    await page.getByLabel(t('TravelerForm.email')).fill('sandbox@spintrip.fly');
+    await page.getByLabel(t('TravelerForm.phone')).fill('615 555 0123');
+    await page.getByLabel(t('TravelerForm.state')).selectOption('TN');
+    await page.getByRole('button', { name: t('TravelerForm.submit') }).click();
 
     await expect(page).toHaveURL(/\/checkout\//u, { timeout: 120_000 });
-    await expect(page.getByText('Card one of two: the hotel.')).toBeVisible();
+    await expect(page.getByText(t('CheckoutPage.pay_hotel_line'))).toBeVisible();
     await expect(page.locator('iframe[title="Secure payment input frame"]').first()).toBeVisible({
       timeout: 60_000,
     });

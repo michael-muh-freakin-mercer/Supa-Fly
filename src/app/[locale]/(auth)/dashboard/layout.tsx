@@ -49,6 +49,9 @@ export default async function DashboardLayout(props: DashboardLayoutProps) {
               <DashboardNavLink href="/dashboard/bookings">{t('bookings_link')}</DashboardNavLink>
             </li>
             <li>
+              <DashboardNavLink href="/dashboard/design">{t('design_link')}</DashboardNavLink>
+            </li>
+            <li>
               <DashboardNavLink href="/dashboard/user-profile">
                 {t('user_profile_link')}
               </DashboardNavLink>
