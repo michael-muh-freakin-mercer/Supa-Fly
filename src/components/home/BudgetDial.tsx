@@ -2,7 +2,6 @@
 
 import { motion, useReducedMotion } from 'motion/react';
 import { useLocale, useTranslations } from 'next-intl';
-import Image from 'next/image';
 import { useState } from 'react';
 import { FlapBoard } from '@/components/board/FlapBoard';
 import { HOUSING, Scrawl } from '@/components/board/Scrawl';
@@ -41,33 +40,7 @@ const REMARKS = [
 ] as const;
 
 /**
- * The photo behind the dial: out of focus, turned down where the words sit. A new photo fades in over the last.
- * @param props - The backdrop.
- * @param props.index - Which scene shows.
- * @returns The backdrop.
- */
-const SceneBackdrop = (props: { index: number }) => (
-  <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-    {BUDGET_SCENES.map((scene, i) => (
-      // Every photo is small and the dial can jump anywhere, so all of them load once the section is near.
-      <Image
-        key={scene.id}
-        src={scene.src}
-        alt=""
-        fill
-        sizes="100vw"
-        style={{ objectPosition: scene.focus }}
-        className={`scale-110 object-cover blur-[7px] saturate-[1.2] transition-opacity duration-700 ease-out ${i === props.index ? 'opacity-100' : 'opacity-0'}`}
-      />
-    ))}
-    <div className="absolute inset-0 bg-[radial-gradient(ellipse_48%_75%_at_24%_55%,rgb(14_13_11/0.84)_0%,rgb(14_13_11/0.76)_55%,rgb(14_13_11/0.3)_100%),linear-gradient(90deg,rgb(14_13_11/0.3),rgb(14_13_11/0.12))]" />
-    <div className="absolute inset-x-0 top-0 h-36 bg-[linear-gradient(rgb(14_13_11/0.6),transparent)]" />
-    <div className="absolute inset-x-0 bottom-0 h-32 bg-[linear-gradient(transparent,rgb(14_13_11/0.6))]" />
-  </div>
-);
-
-/**
- * The budget dial: a number on the board, a fader, presets, and the scene that money buys behind it.
+ * The budget dial: a number on the board, a fader, presets, and the scene that money buys.
  * @returns The section.
  */
 export const BudgetDial = () => {
@@ -93,10 +66,8 @@ export const BudgetDial = () => {
   };
 
   return (
-    <section className="bleed relative flex min-h-[92vh] items-center overflow-hidden border-t border-rule bg-board py-20">
-      <SceneBackdrop index={scene} />
-
-      <div className="relative z-10 mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-10 px-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.95fr)] lg:gap-12">
+    <section className="flex items-center py-20">
+      <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-10 px-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.95fr)] lg:gap-12">
         <div>
           <p className="field-label text-spin">{t('kicker')}</p>
           <h2 className="display mt-3 text-[clamp(48px,6.4vw,96px)] leading-[0.9] font-bold">
@@ -208,10 +179,6 @@ export const BudgetDial = () => {
           </div>
         </motion.div>
       </div>
-
-      <p className="absolute right-6 bottom-4 z-10 text-xs text-paper/55">
-        {t('photo_credit', { credit: current?.credit ?? '' })}
-      </p>
     </section>
   );
 };
