@@ -49,6 +49,7 @@ export default async function IndexPage(props: IndexPageProps) {
 
   return (
     <>
+      <div className="home-fade" aria-hidden="true" />
       <section
         aria-labelledby="hero-title"
         className="grid items-center gap-10 py-4 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:gap-14 lg:py-10"
