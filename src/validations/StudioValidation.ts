@@ -59,3 +59,38 @@ export const readBranchForm = (formData: FormData) => {
 
   return parsed.success ? parsed.data : null;
 };
+
+export const REQUEST_MAX = 2000;
+
+const requestSchema = z
+  .string()
+  .transform(plainNewlines)
+  .pipe(
+    z
+      .string()
+      .max(REQUEST_MAX)
+      .refine((request) => request.trim() !== ''),
+  );
+
+/**
+ * Reads what the admin asked Claude to change.
+ * @param formData - The request form.
+ * @returns The request, 1 to 2000 characters, or null.
+ */
+export const readRequestForm = (formData: FormData) => {
+  const parsed = requestSchema.safeParse(formData.get('request'));
+
+  return parsed.success ? parsed.data : null;
+};
+
+/**
+ * Reads a follow-up on an open change.
+ * @param formData - The revise form: the change's `branch` and the `request`.
+ * @returns Both, or null when either is invalid.
+ */
+export const readReviseForm = (formData: FormData) => {
+  const branch = readBranchForm(formData);
+  const request = readRequestForm(formData);
+
+  return branch && request ? { branch, request } : null;
+};

@@ -132,6 +132,7 @@ describe('Studio', () => {
         publish: true,
         discard: true,
         log: false,
+        revise: true,
       });
     });
 
@@ -142,7 +143,7 @@ describe('Studio', () => {
     it('offers the log and discard on a failed change', () => {
       expect(
         changeActions({ ...change, state: 'failed', logUrl: 'https://github.com/run/1' }),
-      ).toStrictEqual({ preview: true, publish: false, discard: true, log: true });
+      ).toStrictEqual({ preview: true, publish: false, discard: true, log: true, revise: true });
     });
 
     it('offers no discard before a change has a pull request to close', () => {
@@ -154,7 +155,16 @@ describe('Studio', () => {
           previewUrl: null,
           logUrl: 'https://github.com/run/1',
         }),
-      ).toStrictEqual({ preview: false, publish: false, discard: false, log: true });
+      ).toStrictEqual({ preview: false, publish: false, discard: false, log: true, revise: true });
+    });
+
+    it('offers revise on an out-of-date change', () => {
+      expect(changeActions({ ...change, state: 'out_of_date' }).revise).toBeTruthy();
+    });
+
+    it('offers no revise while Claude or CI is still working', () => {
+      expect(changeActions({ ...change, state: 'working' }).revise).toBeFalsy();
+      expect(changeActions({ ...change, state: 'building' }).revise).toBeFalsy();
     });
   });
 });

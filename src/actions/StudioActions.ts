@@ -12,7 +12,12 @@ import {
   startStudioRun,
 } from '@/libs/StudioGitHub';
 import { applyCopyEdits } from '@/utils/StudioCopy';
-import { readBranchForm, readCopyForm } from '@/validations/StudioValidation';
+import {
+  readBranchForm,
+  readCopyForm,
+  readRequestForm,
+  readReviseForm,
+} from '@/validations/StudioValidation';
 
 type Outcome = { ok: true } | { ok: false; reason: string; key?: string };
 
@@ -126,4 +131,50 @@ export const discardChangeAction = async (formData: FormData) => {
   });
 
   await backToDesign(outcome.ok ? { notice: 'discarded' } : { error: outcome.reason });
+};
+
+/**
+ * Asks Claude for a design change on a new studio branch.
+ * @param formData - Carries the `request`.
+ */
+export const requestChangeAction = async (formData: FormData) => {
+  await requireAdmin();
+  const request = readRequestForm(formData);
+
+  if (!request) {
+    await backToDesign({ error: 'request' });
+
+    return;
+  }
+
+  const outcome = await withGitHub(async () => {
+    await startStudioRun({ branch: `studio/request-${Date.now()}`, mode: 'request', request });
+
+    return { ok: true };
+  });
+
+  await backToDesign(outcome.ok ? { notice: 'requested' } : { error: outcome.reason });
+};
+
+/**
+ * Sends a follow-up on an open change: Claude works on the same branch, so the same pull request and preview update.
+ * @param formData - Carries the change's `branch` and the follow-up `request`.
+ */
+export const reviseChangeAction = async (formData: FormData) => {
+  await requireAdmin();
+  const revision = readReviseForm(formData);
+
+  if (!revision) {
+    await backToDesign({ error: 'request' });
+
+    return;
+  }
+
+  const outcome = await withGitHub(async () => {
+    await startStudioRun({ branch: revision.branch, mode: 'request', request: revision.request });
+
+    return { ok: true };
+  });
+
+  await backToDesign(outcome.ok ? { notice: 'revised' } : { error: outcome.reason });
 };

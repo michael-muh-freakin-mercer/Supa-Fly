@@ -100,7 +100,7 @@ export const changeState = (change: {
 
 /**
  * Picks the buttons a change's row offers. Discard needs a pull request to close: a run that failed before opening
- * one has nothing to discard and drops off the list on its own.
+ * one has nothing to discard and drops off the list on its own. Revise waits until Claude and the checks are done.
  * @param change - The change.
  * @param change.state - Its state.
  * @param change.pullNumber - Its pull request, if it has one.
@@ -120,4 +120,5 @@ export const changeActions = (change: {
   publish: change.state === 'ready' && change.blockedFiles.length === 0,
   discard: change.pullNumber !== null,
   log: change.state === 'failed' && change.logUrl !== null,
+  revise: change.state === 'ready' || change.state === 'failed' || change.state === 'out_of_date',
 });

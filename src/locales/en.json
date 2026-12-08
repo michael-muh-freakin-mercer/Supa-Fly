@@ -55,7 +55,19 @@
     "error_moved": "This change moved since you looked at it. Check it again before publishing.",
     "notice_saved": "Saved. French and the preview follow in a few minutes.",
     "notice_published": "Published. The live site updates in a few minutes.",
-    "notice_discarded": "Discarded. The live site is unchanged."
+    "notice_discarded": "Discarded. The live site is unchanged.",
+    "request_title": "Ask for a change",
+    "request_label": "Describe the change in plain words",
+    "request_public_note": "The site's code is public. Anyone can read your request and the change on GitHub.",
+    "request_send": "Send",
+    "request_sending": "Sending…",
+    "revise": "Revise",
+    "revise_label": "What should change?",
+    "revise_send": "Send",
+    "revise_sending": "Sending…",
+    "error_request": "Describe the change in 1 to 2,000 characters.",
+    "notice_requested": "Sent. Claude is on it: the change shows up below within a minute.",
+    "notice_revised": "Sent. The same change and its preview update in a few minutes."
   },
   "KillSwitchPanel": {
     "title": "Kill switch",
