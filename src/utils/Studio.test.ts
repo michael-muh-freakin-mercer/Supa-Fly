@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { changeState, isAllowedPath, STUDIO_BRANCH } from './Studio';
+import { changeActions, changeState, isAllowedPath, STUDIO_BRANCH } from './Studio';
 
 const ready = {
   studioRun: 'success',
@@ -114,6 +114,47 @@ describe('Studio', () => {
 
     it('reads a running studio run as working even when the old checks failed', () => {
       expect(changeState({ ...ready, studioRun: 'running', ci: 'failure' })).toBe('working');
+    });
+  });
+
+  describe(changeActions, () => {
+    const change = {
+      state: 'ready',
+      pullNumber: 7,
+      previewUrl: 'https://supa-fly-git-studio-a-m-e413.vercel.app',
+      logUrl: null,
+      blockedFiles: [],
+    } as const;
+
+    it('offers preview, publish and discard on a ready change', () => {
+      expect(changeActions(change)).toStrictEqual({
+        preview: true,
+        publish: true,
+        discard: true,
+        log: false,
+      });
+    });
+
+    it('offers no publish while a change touches a blocked file', () => {
+      expect(changeActions({ ...change, blockedFiles: ['src/libs/Env.ts'] }).publish).toBeFalsy();
+    });
+
+    it('offers the log and discard on a failed change', () => {
+      expect(
+        changeActions({ ...change, state: 'failed', logUrl: 'https://github.com/run/1' }),
+      ).toStrictEqual({ preview: true, publish: false, discard: true, log: true });
+    });
+
+    it('offers no discard before a change has a pull request to close', () => {
+      expect(
+        changeActions({
+          ...change,
+          state: 'failed',
+          pullNumber: null,
+          previewUrl: null,
+          logUrl: 'https://github.com/run/1',
+        }),
+      ).toStrictEqual({ preview: false, publish: false, discard: false, log: true });
     });
   });
 });

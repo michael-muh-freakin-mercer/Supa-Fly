@@ -2,6 +2,7 @@ import { getTranslations } from 'next-intl/server';
 import { discardChangeAction, publishChangeAction } from '@/actions/StudioActions';
 import { DashboardCard } from '@/components/dashboard/DashboardCard';
 import type { StudioChange } from '@/libs/StudioGitHub';
+import { changeActions } from '@/utils/Studio';
 import { ActionForm } from './ActionForm';
 
 const STATE_TONE = {
@@ -34,7 +35,7 @@ export const ChangeList = async (props: { changes: StudioChange[]; className?: s
               <p className={`text-sm ${STATE_TONE[change.state]}`}>{stateLabel[change.state]}</p>
 
               <div className="flex flex-wrap items-center gap-2">
-                {change.previewUrl && (
+                {changeActions(change).preview && change.previewUrl && (
                   <a
                     href={change.previewUrl}
                     target="_blank"
@@ -44,7 +45,7 @@ export const ChangeList = async (props: { changes: StudioChange[]; className?: s
                     {t('preview')} ↗
                   </a>
                 )}
-                {change.state === 'failed' && change.logUrl && (
+                {changeActions(change).log && change.logUrl && (
                   <a
                     href={change.logUrl}
                     target="_blank"
@@ -54,7 +55,7 @@ export const ChangeList = async (props: { changes: StudioChange[]; className?: s
                     {t('log')}
                   </a>
                 )}
-                {change.state === 'ready' && change.blockedFiles.length === 0 && (
+                {changeActions(change).publish && (
                   <ActionForm
                     action={publishChangeAction}
                     label={t('publish')}
@@ -64,13 +65,15 @@ export const ChangeList = async (props: { changes: StudioChange[]; className?: s
                     <input type="hidden" name="branch" value={change.branch} />
                   </ActionForm>
                 )}
-                <ActionForm
-                  action={discardChangeAction}
-                  label={t('discard')}
-                  pendingLabel={t('discarding')}
-                >
-                  <input type="hidden" name="branch" value={change.branch} />
-                </ActionForm>
+                {changeActions(change).discard && (
+                  <ActionForm
+                    action={discardChangeAction}
+                    label={t('discard')}
+                    pendingLabel={t('discarding')}
+                  >
+                    <input type="hidden" name="branch" value={change.branch} />
+                  </ActionForm>
+                )}
               </div>
 
               {change.blockedFiles.length > 0 && (

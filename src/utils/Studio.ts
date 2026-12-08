@@ -97,3 +97,27 @@ export const changeState = (change: {
 
   return 'building';
 };
+
+/**
+ * Picks the buttons a change's row offers. Discard needs a pull request to close: a run that failed before opening
+ * one has nothing to discard and drops off the list on its own.
+ * @param change - The change.
+ * @param change.state - Its state.
+ * @param change.pullNumber - Its pull request, if it has one.
+ * @param change.previewUrl - Its preview, once Vercel has one.
+ * @param change.logUrl - The log of what failed.
+ * @param change.blockedFiles - Files it changes that the studio may not.
+ * @returns Which buttons to show.
+ */
+export const changeActions = (change: {
+  state: StudioState;
+  pullNumber: number | null;
+  previewUrl: string | null;
+  logUrl: string | null;
+  blockedFiles: readonly string[];
+}) => ({
+  preview: change.previewUrl !== null,
+  publish: change.state === 'ready' && change.blockedFiles.length === 0,
+  discard: change.pullNumber !== null,
+  log: change.state === 'failed' && change.logUrl !== null,
+});
