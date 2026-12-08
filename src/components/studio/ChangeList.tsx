@@ -1,8 +1,13 @@
 import { getTranslations } from 'next-intl/server';
-import { discardChangeAction, publishChangeAction } from '@/actions/StudioActions';
+import {
+  discardChangeAction,
+  publishChangeAction,
+  reviseChangeAction,
+} from '@/actions/StudioActions';
 import { DashboardCard } from '@/components/dashboard/DashboardCard';
 import type { StudioChange } from '@/libs/StudioGitHub';
 import { changeActions } from '@/utils/Studio';
+import { REQUEST_MAX } from '@/validations/StudioValidation';
 import { ActionForm } from './ActionForm';
 
 const STATE_TONE = {
@@ -75,6 +80,33 @@ export const ChangeList = async (props: { changes: StudioChange[]; className?: s
                   </ActionForm>
                 )}
               </div>
+
+              {changeActions(change).revise && (
+                <details className="basis-full">
+                  <summary className="cursor-pointer text-sm text-zinc-400 hover:text-white">
+                    {t('revise')}
+                  </summary>
+                  <ActionForm
+                    action={reviseChangeAction}
+                    label={t('revise_send')}
+                    pendingLabel={t('revise_sending')}
+                    className="mt-2 flex flex-col gap-2"
+                  >
+                    <input type="hidden" name="branch" value={change.branch} />
+                    <label htmlFor={`revise-${change.branch}`} className="text-xs text-zinc-400">
+                      {t('revise_label')}
+                    </label>
+                    <textarea
+                      id={`revise-${change.branch}`}
+                      name="request"
+                      required
+                      maxLength={REQUEST_MAX}
+                      rows={2}
+                      className="field-sizing-content min-h-16 w-full rounded-lg border border-white/10 bg-zinc-900 p-3 text-sm text-zinc-100"
+                    />
+                  </ActionForm>
+                </details>
+              )}
 
               {change.blockedFiles.length > 0 && (
                 <p className="basis-full text-sm break-words text-red-400">

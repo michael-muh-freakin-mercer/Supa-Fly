@@ -2,15 +2,24 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { AutoRefresh } from '@/components/site/AutoRefresh';
 import { ChangeList } from '@/components/studio/ChangeList';
 import { CopyEditor } from '@/components/studio/CopyEditor';
+import { RequestForm } from '@/components/studio/RequestForm';
 import { requireAdmin } from '@/libs/Admin';
 import { isStudioConnected, readDesignTab } from '@/libs/StudioGitHub';
 import { EDITABLE_SECTIONS } from '@/utils/StudioCopy';
 
 const REFRESH_MS = 15_000;
 
+// A run takes a few seconds to show up after it starts, so the tab keeps refreshing this long after a send.
+const JUST_SENT_MS = 120_000;
+
 export default async function DesignPage(props: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ section?: string; error?: string; key?: string; notice?: string }>;
+  searchParams: Promise<{
+    section?: string;
+    error?: string;
+    key?: string;
+    notice?: string;
+  }>;
 }) {
   const { locale } = await props.params;
   setRequestLocale(locale);
@@ -36,14 +45,18 @@ export default async function DesignPage(props: {
     not_ready: t('error_not_ready'),
     blocked_files: t('error_blocked_files'),
     moved: t('error_moved'),
+    request: t('error_request'),
   };
   const notices: Record<string, string> = {
     saved: t('notice_saved'),
     published: t('notice_published'),
     discarded: t('notice_discarded'),
+    requested: t('notice_requested'),
+    revised: t('notice_revised'),
   };
   const error = params.error ? errors[params.error] : undefined;
   const notice = params.notice ? notices[params.notice] : undefined;
+  const justSent = params.notice === 'requested' || params.notice === 'revised';
   const tab = await readDesignTab(section);
 
   return (
@@ -59,8 +72,13 @@ export default async function DesignPage(props: {
         <>
           {tab.changes.some(
             (change) => change.state === 'working' || change.state === 'building',
-          ) && <AutoRefresh everyMs={REFRESH_MS} />}
+          ) ? (
+            <AutoRefresh everyMs={REFRESH_MS} />
+          ) : (
+            justSent && <AutoRefresh everyMs={REFRESH_MS} forMs={JUST_SENT_MS} />
+          )}
           <ChangeList changes={tab.changes} className="min-w-0" />
+          <RequestForm className="min-w-0" />
           <CopyEditor key={section} section={section} copy={tab.copy} className="min-w-0" />
         </>
       ) : (

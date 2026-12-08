@@ -55,7 +55,19 @@
     "error_moved": "Cette modification a changé depuis votre dernier regard. Vérifiez-la avant de publier.",
     "notice_saved": "Enregistré. Le français et l'aperçu suivent dans quelques minutes.",
     "notice_published": "Publié. Le site se met à jour dans quelques minutes.",
-    "notice_discarded": "Abandonné. Le site n'a pas changé."
+    "notice_discarded": "Abandonné. Le site n'a pas changé.",
+    "request_title": "Demander une modification",
+    "request_label": "Décrivez la modification avec des mots simples",
+    "request_public_note": "Le code du site est public. Tout le monde peut lire votre demande et la modification sur GitHub.",
+    "request_send": "Envoyer",
+    "request_sending": "Envoi…",
+    "revise": "Retoucher",
+    "revise_label": "Que faut-il changer ?",
+    "revise_send": "Envoyer",
+    "revise_sending": "Envoi…",
+    "error_request": "Décrivez la modification en 1 à 2 000 caractères.",
+    "notice_requested": "Envoyé. Claude s'en occupe : la modification apparaît ci-dessous d'ici une minute.",
+    "notice_revised": "Envoyé. La même modification et son aperçu se mettent à jour dans quelques minutes."
   },
   "KillSwitchPanel": {
     "title": "Coupe-circuit",
