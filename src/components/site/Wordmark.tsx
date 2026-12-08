@@ -11,7 +11,7 @@ export const Wordmark = (props: { label: string }) => (
         </span>
       ))}
     </span>
-    <span className="scrawl -mb-0.5 ml-1.5 text-[34px] leading-none" aria-hidden="true">
+    <span className="scrawl -mb-0.5 ml-1.5 text-[26px] leading-none" aria-hidden="true">
       tr
       <span className="relative">
         ı<span className="wordmark-dot" />
