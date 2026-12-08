@@ -37,7 +37,7 @@ export const SiteTemplate = (props: { buildHref: string; children: React.ReactNo
       >
         {t('skip_link')}
       </a>
-      <header className="sticky top-0 z-40 border-b border-rule bg-transparent">
+      <header className="sticky top-0 z-40 bg-transparent">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-x-6 px-4">
           <Link href="/" className="flex min-h-14 items-center py-2">
             <Wordmark label={t('wordmark')} />
