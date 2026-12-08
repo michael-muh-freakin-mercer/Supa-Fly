@@ -1,0 +1,210 @@
+# The design tab's worker: Claude edits a studio branch, then plain steps check, commit, push and open the pull request.
+# Only the dashboard (or someone with write access) can start it. Nothing here merges: the admin publishes from the tab.
+name: Studio
+
+run-name: studio ${{ inputs.branch }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: The studio branch, like studio/request-1765152000000
+        required: true
+        type: string
+      mode:
+        description: translate updates French to match English; request makes the requested change
+        required: true
+        type: choice
+        options:
+          - translate
+          - request
+      request:
+        description: What the admin asked for (request mode only)
+        required: false
+        type: string
+        default: ''
+
+concurrency:
+  group: studio-${{ inputs.branch }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  studio:
+    name: Run the studio
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    env:
+      BRANCH: ${{ inputs.branch }}
+      MODE: ${{ inputs.mode }}
+
+    steps:
+      - name: Check the branch name
+        run: |
+          if [[ ! "$BRANCH" =~ ^studio/[a-z0-9-]+$ ]]; then
+            echo "Not a studio branch: $BRANCH" >&2
+            exit 1
+          fi
+
+      - name: Check out main
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24.x
+
+      # Copied before Claude runs, so the check below runs the rules from main, not ones Claude edited.
+      - name: Keep a copy of the path rules
+        run: |
+          mkdir -p "$RUNNER_TEMP/studio/scripts" "$RUNNER_TEMP/studio/src/utils"
+          cp scripts/CheckStudioPaths.ts "$RUNNER_TEMP/studio/scripts/"
+          cp src/utils/Studio.ts "$RUNNER_TEMP/studio/src/utils/"
+
+      - name: Check out the studio branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+
+          if git rev-parse --verify --quiet "refs/remotes/origin/$BRANCH" > /dev/null; then
+            git switch "$BRANCH"
+            # Bring in what was published since. Claude resolves any conflict.
+            git merge origin/main --no-commit --no-edit || true
+          else
+            git switch -c "$BRANCH"
+          fi
+
+          git ls-files -co --exclude-standard -z | xargs -0 -r sha256sum 2> /dev/null > "$RUNNER_TEMP/before.txt"
+
+      # A plain step builds the prompt, so the request reaches the shell only as an environment variable.
+      - name: Write Claude's prompt
+        id: prompt
+        env:
+          REQUEST: ${{ inputs.request }}
+        run: |
+          {
+            echo "You work on the Supa Fly site (SpinTrip) in the studio branch \`$BRANCH\`. Follow AGENTS.md."
+            echo 'You can read and edit files only. Never write secrets or tokens into a file.'
+            echo
+            echo 'Files this branch already changes, compared with main:'
+            git diff --stat origin/main...HEAD
+            echo
+
+            conflicts=$(git diff --name-only --diff-filter=U)
+            if [ -n "$conflicts" ]; then
+              echo 'Bringing in main left merge conflicts in these files. Resolve each one first, keeping what both sides meant, and leave no conflict markers:'
+              echo "$conflicts"
+              echo
+            fi
+
+            if [ "$MODE" = translate ]; then
+              echo 'Task: the English copy in src/locales/en.json changed on this branch, as this diff shows:'
+              echo
+              git diff origin/main...HEAD -- src/locales/en.json
+              echo
+              echo 'Update src/locales/fr.json so each changed key says the same thing in natural French, in the voice of the rest of fr.json.'
+              echo 'Keep every placeholder like {price}, every tag like <b>, and every ICU plural or select argument exactly as in English.'
+              echo "Keep the file's key order and formatting. Edit nothing else. If French needs no change, change nothing."
+            else
+              echo "Task: the site's admin asked for this change:"
+              echo
+              printf '%s\n' "$REQUEST"
+              echo
+              cat << 'STUDIO_RULES'
+          You may change only these files:
+          - src/app/[locale]/(marketing)/page.tsx, layout.tsx, about/page.tsx and picks/page.tsx
+          - anything in src/components/home/ and src/components/board/
+          - src/components/site/SiteMenu.tsx, Wordmark.tsx, PickCard.tsx, DepartureBoard.tsx and CheckChip.tsx
+          - src/templates/SiteTemplate.tsx and src/styles/global.css
+          - src/locales/en.json and src/locales/fr.json
+          - images in public/photos/
+          - tests/e2e/*.e2e.ts
+
+          Never touch booking, payment, login, database or workflow code. When you change English copy in en.json, update
+          fr.json to match. Keep every visible string in the locale files. If the change needs any other file, change
+          nothing and say which file and why.
+          STUDIO_RULES
+            fi
+          } > "$RUNNER_TEMP/prompt.txt"
+
+          delimiter="STUDIO_$(openssl rand -hex 16)"
+          {
+            echo "text<<$delimiter"
+            cat "$RUNNER_TEMP/prompt.txt"
+            echo "$delimiter"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Run Claude
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ github.token }}
+          claude_args: --permission-mode default --allowedTools Read,Edit,Write,Glob,Grep --disallowedTools Bash,WebFetch,WebSearch
+          prompt: ${{ steps.prompt.outputs.text }}
+
+      - name: Check what Claude changed
+        run: |
+          git ls-files -co --exclude-standard -z | xargs -0 -r sha256sum 2> /dev/null > "$RUNNER_TEMP/after.txt"
+
+          if cmp --silent "$RUNNER_TEMP/before.txt" "$RUNNER_TEMP/after.txt" && [ "$MODE" = request ]; then
+            echo 'Claude changed nothing. Its last message above says why.' >&2
+            exit 1
+          fi
+
+          { git diff --name-only --no-renames origin/main; git ls-files --others --exclude-standard; } \
+            | sort -u > "$RUNNER_TEMP/changed.txt"
+          node "$RUNNER_TEMP/studio/scripts/CheckStudioPaths.ts" < "$RUNNER_TEMP/changed.txt"
+
+          markers=$(tr '\n' '\0' < "$RUNNER_TEMP/changed.txt" | xargs -0 -r grep -l -E '^(<{7}|>{7})( |$)|^={7}$' 2> /dev/null || true)
+          if [ -n "$markers" ]; then
+            echo "Conflict markers remain in: $markers" >&2
+            exit 1
+          fi
+
+      - name: Commit
+        id: commit
+        run: |
+          git add -A
+
+          if git diff --cached --quiet && [ ! -f .git/MERGE_HEAD ]; then
+            echo 'Nothing to commit.'
+            echo 'pushed=false' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [ "$MODE" = translate ]; then
+            git commit -m 'fix: update french copy from the studio'
+          else
+            git commit -m 'style: apply a studio request'
+          fi
+
+          echo 'pushed=true' >> "$GITHUB_OUTPUT"
+
+      - name: Push
+        if: steps.commit.outputs.pushed == 'true'
+        env:
+          STUDIO_GITHUB_TOKEN: ${{ secrets.STUDIO_GITHUB_TOKEN }}
+        run: git push "https://x-access-token:${STUDIO_GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/$BRANCH"
+
+      # Opened with the studio token, not GITHUB_TOKEN: pull requests made with GITHUB_TOKEN don't run CI.
+      - name: Open the pull request
+        if: steps.commit.outputs.pushed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.STUDIO_GITHUB_TOKEN }}
+          REQUEST: ${{ inputs.request }}
+        run: |
+          if [ "$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --state open --json number --jq length)" != 0 ]; then
+            exit 0
+          fi
+
+          title=$(printf '%s\n' "$REQUEST" | head -n 1 | cut -c 1-80)
+          gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$BRANCH" \
+            --title "${title:-Studio change}" \
+            --body 'Made in the design tab of the dashboard. Publish or discard it there.'
