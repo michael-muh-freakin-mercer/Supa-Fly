@@ -142,6 +142,7 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
       - name: Run Claude
+        id: claude
         uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
@@ -150,11 +151,14 @@ jobs:
           prompt: ${{ steps.prompt.outputs.text }}
 
       - name: Check what Claude changed
+        env:
+          EXECUTION_FILE: ${{ steps.claude.outputs.execution_file }}
         run: |
           git ls-files -co --exclude-standard -z | xargs -0 -r sha256sum 2> /dev/null > "$RUNNER_TEMP/after.txt"
 
           if cmp --silent "$RUNNER_TEMP/before.txt" "$RUNNER_TEMP/after.txt" && [ "$MODE" = request ]; then
-            echo 'Claude changed nothing. Its last message above says why.' >&2
+            echo 'Claude changed nothing. Its last message says why:' >&2
+            jq -r '.[-1].result // "(no final message found)"' "$EXECUTION_FILE" >&2 || true
             exit 1
           fi
 
