@@ -5,6 +5,7 @@ import {
   isStudioConnected,
   listChanges,
   publishChange,
+  readDesignTab,
   readMessages,
   startStudioRun,
 } from './StudioGitHub';
@@ -294,6 +295,34 @@ describe('StudioGitHub', () => {
       stubGitHub({});
 
       await expect(discardChange('main')).rejects.toThrow('studio branch');
+    });
+  });
+
+  describe(readDesignTab, () => {
+    it('reads the changes and the chosen section from main', async () => {
+      stubGitHub(
+        readyChange({
+          'GET /contents/src/locales/en.json': {
+            body: {
+              sha: 'b'.repeat(40),
+              encoding: 'base64',
+              content: btoa(JSON.stringify({ IndexPage: { hero_cta: 'Build my trip' } })),
+            },
+          },
+        }),
+      );
+
+      await expect(readDesignTab('IndexPage')).resolves.toMatchObject({
+        ok: true,
+        changes: [{ branch: BRANCH, state: 'ready' }],
+        copy: [{ key: 'hero_cta', value: 'Build my trip' }],
+      });
+    });
+
+    it('returns an error result when GitHub refuses the token', async () => {
+      stubGitHub({ 'GET /pulls': { status: 401, body: { message: 'Bad credentials' } } });
+
+      await expect(readDesignTab('IndexPage')).resolves.toStrictEqual({ ok: false });
     });
   });
 

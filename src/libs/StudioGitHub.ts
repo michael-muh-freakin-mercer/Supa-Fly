@@ -1,7 +1,9 @@
 import * as z from 'zod';
 import type { Progress, StudioState } from '@/utils/Studio';
 import { changeState, isAllowedPath, STUDIO_BRANCH } from '@/utils/Studio';
+import { listCopy } from '@/utils/StudioCopy';
 import { Env } from './Env';
+import { logger } from './Logger';
 
 const OWNER = 'michael-muh-freakin-mercer';
 const REPO = `${OWNER}/Supa-Fly`;
@@ -602,4 +604,21 @@ export const discardChange = async (branch: string) => {
   );
 
   await deleteBranch(branch);
+};
+
+/**
+ * Reads what the design tab shows: the open changes, and one section's text as it is on `main`.
+ * @param section - The section the text editor shows.
+ * @returns Both, or an error result when GitHub can't be read.
+ */
+export const readDesignTab = async (section: string) => {
+  try {
+    const [changes, main] = await Promise.all([listChanges(), readMessages()]);
+
+    return { ok: true as const, changes, copy: listCopy(main.messages, section) };
+  } catch (error) {
+    logger.error('The design tab could not read GitHub', { error: String(error) });
+
+    return { ok: false as const };
+  }
 };
