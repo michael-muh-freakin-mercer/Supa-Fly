@@ -51,7 +51,7 @@ export default async function IndexPage(props: IndexPageProps) {
     <>
       <section
         aria-labelledby="hero-title"
-        className="grid items-center gap-10 py-4 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:gap-14 lg:py-10"
+        className="grid items-center gap-10 pt-0 pb-4 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:gap-14 lg:pb-10"
       >
         <div className="max-w-[660px]">
           <p className="inline-flex items-center gap-2.5 rounded-[4px] border border-rule bg-panel/90 px-3 py-1.5">

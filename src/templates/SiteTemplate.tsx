@@ -54,7 +54,7 @@ export const SiteTemplate = (props: { buildHref: string; children: React.ReactNo
         </div>
       </header>
 
-      <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
+      <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 pt-2 pb-8">
         {props.children}
       </main>
 
