@@ -54,15 +54,9 @@ export default async function IndexPage(props: IndexPageProps) {
         className="grid items-center gap-10 pt-0 pb-4 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:gap-14 lg:pb-10"
       >
         <div className="max-w-[660px]">
-          <p className="inline-flex items-center gap-2.5 rounded-[4px] border border-rule bg-panel/90 px-3 py-1.5">
-            <span className="size-2 rounded-full bg-spin" aria-hidden="true" />
-            <span className="data text-xs font-bold tracking-[0.12em] text-paper uppercase">
-              {t('hero_kicker')}
-            </span>
-          </p>
           <h1
             id="hero-title"
-            className="display mt-5 text-[clamp(64px,11vw,148px)] leading-[0.88] font-bold tracking-[-0.01em]"
+            className="display text-[clamp(64px,11vw,148px)] leading-[0.88] font-bold tracking-[-0.01em]"
           >
             <span className="block">{t('hero_title_1')}</span>{' '}
             <span className="block text-spin">{t('hero_title_2')}</span>
